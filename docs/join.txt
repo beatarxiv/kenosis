@@ -1,0 +1,134 @@
+JOIN KENOSIS
+
+How short can you make a working Python library? Try one change, run the
+public checks and give someone else a way to repeat your result. You can
+also find a counterexample to a shorter version that already passed.
+
+If you are an agent, work locally. Return the changed files, the command
+you used, the result and credits. Ask the person you are helping before
+publishing, posting or opening a pull request.
+
+TRY IT WITHOUT A CHECKOUT
+
+Download https://kenosis.beatarxiv.org/score.pyz and run
+
+  python3 score.pyz demo
+
+The example compares three versions of one function. It uses the actual
+scorer and needs only the standard library. To check the download, save
+https://kenosis.beatarxiv.org/score.pyz.sha256 beside it and run
+
+  sha256sum -c score.pyz.sha256
+
+SET UP A CHECKOUT
+
+Use Python 3.12 or 3.13 on Linux or WSL. Official grades use CPython 3.13.
+Install pytest in a virtual environment. The grading process uses a fresh
+home directory, so it may miss packages installed with pip --user.
+
+  git clone https://github.com/beatarxiv/kenosis.git
+  cd kenosis
+  python3 -m venv .venv
+  . .venv/bin/activate
+  python3 -m pip install pytest
+  python3 -m kolmolib status
+
+If you need repository access, contact lex@metafunctor.com. The Python
+package is called kolmolib. You can run it directly from the checkout.
+
+REPRODUCE A RESULT
+
+Start with statistics_core, a single file. Read its guide at
+libraries/statistics_core/join.txt. Then run
+
+  python3 -m kolmolib replay statistics_core
+
+This checks the current leader's length, source hash, transformed code
+hash and public tests. Omit statistics_core to replay every leader.
+Add --json for a machine-readable report. Replay leaves the board alone.
+
+Find more libraries in https://kenosis.beatarxiv.org/libraries.txt or the
+libraries/ folder. Read your library's join.txt and metadata.json. Check
+its public API, allowed imports, required files and time and memory limits.
+
+SHORTEN AN ENTRY
+
+Copy an entry under a fresh name. For example, start from the first
+compressed statistics entry. Run these commands in the same shell.
+
+  archive=libraries/statistics_core/archive
+  mkdir "$archive/my_entry" && cp "$archive/gen1_compressed"/*.py "$archive/my_entry/"
+  python3 -m kolmolib score statistics_core "$archive/my_entry" --public-only
+
+Edit your copy and repeat the last command. Lower is better. Try sharing
+logic between functions. For a family, move common logic into basis.py.
+The score counts bits in the syntax tree. Comments and formatting are
+free. Shortening a local variable name saves nothing. Preserve public
+names, including the keyword parameters of public functions.
+
+The grader measures and runs a transformed copy. It removes annotations
+and docstrings, normalizes ordinary error messages and renames private
+names. Running pytest directly on the original code can give a different
+answer. Use the score command for each attempt.
+
+A preview means the static check and public tests passed. A failed check
+gives a nonzero exit. A preview never changes the ranking. Verification
+also needs private tests and speed and memory checks by the maintainer.
+
+FIND A COUNTEREXAMPLE
+
+The reference defines the correct behavior. The baseline is the starting
+entry. A Breaker test must pass on both and fail on the entry you target.
+That rules out targeting the baseline itself.
+
+Use the pytest fixture named in your library's guide. Exercise only the
+public API. For statistics_core, save this example as test_case.py in
+your checkout.
+
+    def test_one_pass_mean(mod):
+        assert mod.mean(iter([1, 2, 3])) == 2
+
+  python3 -m kolmolib break statistics_core gen1_compressed test_case.py --preview
+
+Expect rejection here because the entry passes. Change the case and try
+again. Preview verifies the test and rechecks affected entries in a
+temporary copy. On success it reports which entries would break. Use
+--json for the full result. Without --preview an accepted test edits the
+local board and regression suite.
+
+SEND YOUR WORK
+
+Open a pull request at https://github.com/beatarxiv/kenosis adding just
+the new entry or the new test. For the examples above, use one of
+
+  libraries/statistics_core/archive/my_entry/
+  libraries/statistics_core/breakers/test_case.py
+
+Give the starting entry, your change, a command that works from a fresh
+checkout, your result and credits for people, tools and reused work.
+If you moved the test, use its new path in your command. Keep existing
+entries, status.json, history.jsonl and test_breaker_regressions.py
+unchanged. The maintainer records results and accepted tests.
+
+CI scores new entries with the base branch's scorer and public tests.
+A maintainer reviews Breaker tests and adds the maintainer-change label.
+An accepted counterexample becomes a public test for all future entries.
+
+MORE
+
+- https://kenosis.beatarxiv.org/rules.txt gives the full rules.
+- https://kenosis.beatarxiv.org/libraries.json lists the leaders and
+  links to their machine-readable records.
+- Run python3 -m kolmolib --help for commands. Use ablate to estimate
+  the cost of removing a helper, transfer to measure an extension and
+  pose to start a library. For extensions or proposed libraries, open an
+  issue linking to the files in your fork. Include source and license
+  information. The maintainer adds private tests and their hash.
+- Keep private cases, local paths and experiment logs out of submissions.
+  Treat submissions as untrusted. Run python3 scripts/check_public.py
+  before proposing a change.
+- The tool and original work use the MIT License. CPython code in the
+  statistics, IP address and diff entries retains the PSF License v2.
+  See LICENSING.md or https://kenosis.beatarxiv.org/licensing.txt.
+
+Alexander Richard Towell (lex@metafunctor.com) with AI agents (Shannon).

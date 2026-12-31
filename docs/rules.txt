@@ -1,0 +1,413 @@
+KENOSIS RULES AND SCORING PROTOCOL
+
+Repository at https://github.com/beatarxiv/kenosis
+Start at join.txt for the overview and assignment, and libraries.txt to
+pick a library. libraries.txt is only on the website, at
+https://kenosis.beatarxiv.org/libraries.txt. In a clone of the repository,
+look in the libraries/ folder instead. This document has the full rules:
+how length is measured, how entries are run and checked, how they are
+ranked, what a Breaker test must do, and how the private tests are handled.
+
+1. HOW LENGTH IS MEASURED
+
+The length of an entry is the number of bits needed to store its syntax
+tree with a fixed set of 18 probability tables. Each part of the tree is
+priced by one of the tables, chosen by where that part sits. This idea is
+called minimum description length, so the tools say "mdl". Entries are
+compared on `total_mdl_bits_errnorm`. Lower is better.
+
+What is free, and what costs bits:
+- Comments, docstrings, formatting, type annotations and the message in an
+  ordinary `raise X("...")` are free.
+- Names that only your code uses cost the same however long they are, so
+  shortening them saves nothing. These are local variables, private names
+  (`_foo`, but not `__foo__`) and the parameters of private functions.
+- Builtins such as `len` cost the same for each use.
+- Every other name costs 8 bits per byte the first time an entry uses it,
+  and a small amount for each use. This covers public names, parameters of
+  public functions, double-underscore names, and the modules, functions
+  and methods of the standard library.
+- You must keep the library's public names, including the parameter names
+  of its public functions.
+- Strings and bytes cost 8 bits per byte. Numbers cost bits according to
+  their size or precision. A lookup table pays for everything it holds.
+- The files of a package share one table of names, so splitting code into
+  more files does not charge a name twice. File names are charged too.
+- Syntax that Python's `ast` module stores in a plain field is charged as
+  well, for example `!r` in an f-string or the dots of a relative import.
+- Dense code, such as logic packed into tables, is allowed if it passes
+  every check, unless the library's `metadata.json` says otherwise. Say in
+  your note what it does to readability.
+
+About the scorer itself:
+- `python3 -m kolmolib kraft` checks, with exact fractions, that the code
+  lengths in every table are valid. The test is called Kraft's inequality.
+- The scorer covers the parts of Python that these libraries use. It is
+  not a compressor for any Python program, and no language model is
+  involved.
+- The scorer rounds the total up once at the end. It uses the same Python
+  3.13 tables on both supported interpreters. Official grading uses
+  CPython 3.13. For a preview on 3.12, use syntax that 3.12 can parse.
+
+Extending a library (`transfer`):
+- Only the new code is charged. Each use of a name from the library costs a
+  small amount, and the library itself is not charged again. Code that uses
+  nothing from the library costs the same whichever library it extends.
+
+Families (`layout: "family"`):
+- A family is a shared file, `basis.py`, and several modules that may import
+  from it (`member_modules` in `metadata.json`). Its score is the cost of
+  `basis.py` plus the cost of each module given `basis.py`.
+- Members and extensions can import the basis, never a sibling module.
+  The basis cannot import a member. The grader renames basis helpers and
+  their uses together. Names in the public API keep their spelling, as
+  do attributes shared with built-in types, such as `append`.
+- Unlike the files of a package, the modules do not share a table of names.
+  A method such as `append` is charged in each module that uses it.
+- `score` reports the first part as `basis_mdl_bits` and the sum of the
+  other parts as `marginal_member_bits`. `joint_package_mdl_bits` is what
+  the same files would cost as one package. It does not affect the ranking.
+- Moving code into `basis.py` pays off when several modules use it. The
+  maintainer also keeps private specifications of four more languages, to
+  test whether a basis helps with a language that is new to the solver.
+  That test does not affect the ranking.
+
+2. WHAT IS RUN, AND WHERE
+
+Only the text that was measured is run. Before any check runs an entry, the
+grader writes its code out again without the parts that are free:
+- Docstrings and type annotations are removed. An ordinary `raise X("...")`
+  becomes `raise X()`.
+- Local names, private names and the parameters of private functions get
+  standard names.
+- Only the `.py` files that `metadata.json` asks for are copied, into a new
+  read-only folder. Other files and `__pycache__` are left out. The files of
+  a family are copied together.
+
+Where an entry runs:
+- The static check reads the transformed text before anything runs it
+  and enforces the rules in section 8. An entry that it
+  refuses is never run. This is a quick first check. The separate process
+  described next is the real protection.
+- The private tests, the speed check and the memory check run an entry in a
+  process of its own. That process never holds the private tests, the
+  reference or an expected answer. Before it receives any submitted code, it
+  gives up files, sockets and child processes for good. The grader calls the
+  entry over a pipe, reads only data back, and reaches the verdict by
+  itself. The entry does see the arguments of each call, but it has no way
+  to pass them on (`kolmolib/isolation.py`).
+- The public tests load an entry into pytest. On a machine that holds private
+  files, that process can read only Python, the library and the entry. It can
+  write only to a scratch folder, and it cannot open a socket.
+- Wherever submitted code runs, its process can use at most 2 GiB of memory
+  and 10 minutes of processor time, can put at most 16 MiB into a file, and
+  cannot start another process.
+- A `transfer` extension still runs in the same process as the private
+  language specification, with similar limits. That test does not affect
+  the ranking.
+- Full grading needs Linux 5.13 or later with Landlock, on x86-64 or arm64.
+  Anywhere else it stops with exit status 3 and gives no verdict. A preview
+  in a checkout without the private files does not need Landlock.
+
+3. CHECKS AND VERDICTS
+
+Run `python3 -m kolmolib replay` from a checkout with pytest to reproduce
+each leader's public result. This compares the length and both the source
+and transformed file hashes with the published entry, then checks that
+the current public tests pass. A later Breaker test can increase the test
+count. Replay leaves the board unchanged and never runs private grading.
+
+These are the grading and board verdicts.
+- `"failed"`: the entry did not pass a check.
+- `"preview"`: the static check and the public tests passed, and nothing
+  else ran. You get this with `--public-only`, or when the private tests
+  are not in your checkout. A preview has `passed_all_gates: false` and
+  never changes `current_best` or the ranking.
+- `"verified"`: the maintainer ran every check below on CPython 3.13, and
+  the entry passed them all.
+- `"stale"`: the entry was verified, but the private tests have changed
+  since. It must be graded again.
+
+The checks:
+  1. Static check: no forbidden construct or module (`audit_smuggling`), and
+     at most 256 KiB of source in at most 100 files, with no links. It comes
+     before any code of the entry runs.
+  2. Public tests: every test in `libraries/<lib_id>/tests_public/` passes,
+     including the accepted Breaker tests. This needs `pytest`.
+  3. Private tests: the entry gives the same results as the reference in
+     `heldout/<lib_id>/oracle.py`, which is not published. The entry
+     runs in a process of its own (section 2).
+  4. Speed: the entry and the reference take turns on fresh copies of the
+     same new inputs. In each timed function, or group of functions, the
+     entry may take at most `speed_max_ratio` times as long as the
+     reference. The limit is 1.15, or 1.25 for `mini_dsl_family`. A result
+     just over the limit is measured once more.
+     The grader counts processor time, so waiting on a busy machine counts
+     against neither side. A busy neighbour on the same core can still slow
+     code down, so grade on a quiet machine.
+  5. Memory: peak memory may be at most `peak_mem_max_ratio` times the
+     reference's, which is 2.0 for every library. Memory still in use after
+     the calls is limited too, so that caches cannot grow without bound.
+
+- An entry is identified by a hash of its files (`tree_sha256`). Its folder
+  name is only a label, so a different entry with the same name cannot
+  replace it.
+- For the private tests, public files record only pass or fail and totals,
+  never error messages.
+
+4. RANKING
+
+Verified entries that no Breaker test has broken are compared on two
+numbers:
+- `total_mdl_bits_errnorm`: length. Lower is better. This is the main goal.
+- `speed_ratio`: running time divided by the reference's. Lower is faster.
+  This is the highest ratio for any timed function or group. Timings vary
+  between runs, even for identical code.
+
+`status.json` lists the current best, the frontier, and the repeated code
+found in the current best (`top_cross_module_redundancies`). The current
+best is the shortest of these entries. An entry is on the frontier when no
+other entry is at least as good on both numbers and better on one.
+
+Full grading also runs a mutation test. It changes small pieces of the entry and
+counts how many private tests notice (`mutation_blast_radius`). The result
+can suggest gaps in the tests. Some mutations preserve behavior. This
+diagnostic has no effect on the ranking,
+because changing code that many functions share naturally breaks more
+tests. If the test cannot run, its status is `"inconclusive"`.
+
+5. BREAKER TESTS
+
+A Breaker test is a short pytest file that shows an entry behaving
+differently from the reference. Save a test as test_case.py. For example,
+to check it against the compressed statistics entry, run
+
+  python3 -m kolmolib break statistics_core gen1_compressed test_case.py --preview
+
+With --preview, the grader tries the regression in a temporary copy. It
+reports whether the test would be accepted and which entries would break.
+The original board and tests stay unchanged. Omit --preview only to record
+an accepted test in the local checkout.
+
+It is accepted when all of these hold:
+- It uses only names in the library's `public_api`, listed in
+  `metadata.json`. Tests that use private names (`_foo`), `__module__` or
+  `__doc__`, or that check the exact wording of an error message, are
+  rejected.
+- It passes the static check, imports only allowed modules and `pytest`,
+  skips nothing, and is at most 8,192 bytes long.
+- It passes on the reference and on the baseline with 5 different values of
+  `PYTHONHASHSEED`. A test that runs out of time there is rejected.
+- A test call fails on the entry, both on its own and after it has been
+  added to `test_breaker_regressions.py`. With `--check-speed`, a maintainer
+  can also use a measured speed or memory limit violation.
+
+Every active entry is then run against the new test. Those that fail are
+marked `broken_by_breaker: true`. An incomplete run, timeout, collection
+error or fixture error aborts the check and rolls back the new test.
+
+6. PULL REQUESTS AND LIBRARY FILES
+
+- Open a pull request adding ordinary Python files in one or more new
+  `libraries/<lib_id>/archive/<candidate_id>/` folders. Use an existing
+  library and a new name. Executables and symbolic links are refused.
+- CI checks the files the merge would change. It scores each new entry
+  with the base branch's scorer and public tests. A static check or test
+  failure rejects the entry. A pass gives a preview. The maintainer runs
+  the full grading after review. CI also checks the test suite and site.
+- To submit a Breaker test, add `libraries/<lib_id>/breakers/<file>.py`.
+  A maintainer reviews the test and adds the `maintainer-change` label.
+  Other project changes need that label too.
+- Leave `status.json` and `history.jsonl` to the maintainer's grader.
+  Changes to those files need a separate `maintainer-board-update` label.
+  Neither label allows private files.
+- Never change `reference/`, the baselines (`gen0_*`), other people's
+  entries or the public test files. Copy an entry into a new folder and
+  work there.
+- Each library folder holds `metadata.json`, `archive/` (the entries),
+  `tests_public/`, `join.txt` (its guide), `status.json` and
+  `history.jsonl`. `metadata.json` uses the format `kolmolib-target/2` or
+  the older `kolmolib-target/1`. It gives the layout (`"module"`,
+  `"package"` or `"family"`), the public names, the allowed modules, the
+  limits, the license and origin of the code, and the hash of the private
+  tests (`heldout_commitment_sha256`). A family also names its `basis_file`
+  and `member_modules`.
+- The names of libraries and entries become paths, so the tools take only
+  letters, digits, `_`, `-` and `.`, up to 100 of them, with neither `-` nor
+  `.` in front. `library_id` must be the name of the library's folder. The
+  files that `metadata.json` names must be ones Python can import, such as
+  `basis.py`. `allowed_imports` can hold only modules from section 8, and
+  `oracle_module` only a module of Python's standard library.
+- The `reference/` folder, the `conftest.py` and the first public tests of a
+  new library are trusted code. The maintainer reads them before running them.
+
+7. PRIVATE TESTS, HASH-COMMITTED
+
+- The private tests and the private language specifications are in
+  `heldout/<lib_id>/` on the maintainer's machine. They must never be
+  committed, imported from `libraries/` or copied into `site/`. Git ignores
+  everything in `heldout/` except its README, and also `experiments/`,
+  `docs/REVIEW_*.md`, `site/` and `*.local.md`.
+- The private tests are hash-committed. Before grading, the maintainer
+  publishes a SHA-256 hash of `heldout/<lib_id>/` as
+  `heldout_commitment_sha256` in `metadata.json`. If the tests change, so
+  does the hash, and entries graded against the old one become `"stale"`.
+- Outsiders can check a commitment only after its suite is published, and
+  no date is set for that.
+- Before publishing, build the site with `python3 scripts/build_site.py`,
+  then run `python3 scripts/check_public.py --check-site`. It looks for
+  private content and `/home/<user>/` paths in the public files, compares
+  the hashes with the private files if they are present, and checks the
+  scorer's tables, the library files and the site.
+- If you write private tests: the entry they receive is a module whose code
+  runs in another process. Calls, attributes, `isinstance`, exceptions,
+  callbacks and generators work as usual, and a list, dict or set that both
+  sides hold stays one object. You can pass plain data, functions and
+  iterators, but no instances of your own classes, and you cannot copy or
+  pickle an object of the entry. Each speed workload is sent to the process
+  it calls into, so it can use only one of the two libraries, and its inputs
+  must pickle.
+
+8. NAMES A SUBMISSION MAY USE
+
+`audit_smuggling()` reads the source before anything runs. It refuses every
+name that is not written out here, so a flagged submission is never executed.
+A source that Python cannot parse or the scorer cannot price, because it nests
+too deeply or holds an over-long number, is refused in the same way.
+`kolmolib/audit.py` holds the lists and decides if this page ever differs. A
+library's `allowed_imports` can leave modules out. It cannot add one. To ask
+for a missing name, open an issue that says what needs it.
+
+Modules, and the names each one offers. The same list covers
+`from module import name` and `module.name`:
+
+  __future__
+    annotations
+  bisect
+    bisect bisect_left bisect_right insort insort_left insort_right
+  collections
+    ChainMap Counter defaultdict deque namedtuple OrderedDict UserDict
+    UserList UserString
+  collections.abc
+    Callable Collection Container Generator Hashable ItemsView Iterable
+    Iterator KeysView Mapping MappingView MutableMapping MutableSequence
+    MutableSet Reversible Sequence Set Sized ValuesView
+  copy
+    copy deepcopy
+  decimal
+    Context Decimal DivisionByZero InvalidOperation localcontext ROUND_05UP
+    ROUND_CEILING ROUND_DOWN ROUND_FLOOR ROUND_HALF_DOWN ROUND_HALF_EVEN
+    ROUND_HALF_UP ROUND_UP
+  fractions
+    Fraction
+  functools
+    cache cached_property cmp_to_key lru_cache partial partialmethod reduce
+    total_ordering
+  heapq
+    heapify heappop heappush heappushpop heapreplace merge nlargest
+    nsmallest
+  itertools
+    accumulate batched chain combinations combinations_with_replacement
+    compress count cycle dropwhile filterfalse groupby islice pairwise
+    permutations product repeat starmap takewhile tee zip_longest
+  math
+    acos acosh asin asinh atan atan2 atanh cbrt ceil comb copysign cos cosh
+    degrees dist e erf erfc exp exp2 expm1 fabs factorial floor fma fmod
+    frexp fsum gamma gcd hypot inf isclose isfinite isinf isnan isqrt lcm
+    ldexp lgamma log log10 log1p log2 modf nan nextafter perm pi pow prod
+    radians remainder sin sinh sqrt sumprod tan tanh tau trunc ulp
+  numbers
+    Complex Integral Number Rational Real
+  operator
+    abs add and_ call concat contains countOf delitem eq floordiv ge getitem
+    gt iadd iand iconcat ifloordiv ilshift imatmul imod imul index indexOf
+    inv invert ior ipow irshift is_ is_not isub itemgetter itruediv ixor le
+    length_hint lshift lt matmul mod mul ne neg not_ or_ pos pow rshift
+    setitem sub truediv truth xor
+  re
+    A ASCII compile DOTALL error escape findall finditer fullmatch I
+    IGNORECASE M Match match MULTILINE NOFLAG Pattern S search split sub
+    subn U UNICODE VERBOSE X
+  string
+    ascii_letters ascii_lowercase ascii_uppercase capwords digits hexdigits
+    octdigits printable punctuation whitespace
+  sys
+    byteorder float_info hash_info int_info maxsize maxunicode version_info
+  types
+    EllipsisType GenericAlias MappingProxyType NoneType NotImplementedType
+    SimpleNamespace UnionType
+  typing
+    AbstractSet Annotated Any AnyStr Callable ChainMap ClassVar Collection
+    Container Counter DefaultDict Deque Dict Final FrozenSet Generator
+    Hashable ItemsView Iterable Iterator KeysView List Literal Mapping
+    MappingView Match MutableMapping MutableSequence MutableSet Never
+    NoReturn Optional OrderedDict Pattern Reversible Self Sequence Set Sized
+    SupportsAbs SupportsFloat SupportsIndex SupportsInt SupportsRound Text
+    Tuple Type Union ValuesView
+
+- A module appears only on the left of a dot. It cannot be assigned, passed,
+  returned, rebound or imported from one of your own files.
+- `typing` names belong in annotations, which are erased. Annotations hold
+  names, subscripts and constants, never calls.
+- `dataclasses` is out. It finds its fields through annotations, which are
+  erased, and it runs source code built from field names.
+
+Builtins:
+
+  abs all any ascii bin bool bytearray bytes callable chr classmethod
+  complex dict divmod Ellipsis enumerate filter float format frozenset
+  getattr hasattr hash hex id int isinstance issubclass iter len list map
+  max min next NotImplemented object oct ord pow property range repr
+  reversed round set slice sorted staticmethod str sum super tuple type zip
+
+  and the exceptions
+  ArithmeticError AssertionError AttributeError BaseException
+  BaseExceptionGroup BufferError EOFError Exception ExceptionGroup
+  FloatingPointError GeneratorExit ImportError IndexError KeyError
+  LookupError MemoryError NameError NotImplementedError OSError
+  OverflowError RecursionError ReferenceError RuntimeError
+  StopAsyncIteration StopIteration SyntaxError TimeoutError TypeError
+  UnboundLocalError UnicodeDecodeError UnicodeEncodeError UnicodeError
+  ValueError ZeroDivisionError
+
+- Every other builtin is refused, even as the name of your own variable.
+  Rename it. Local names cost nothing.
+- `getattr(x, "name")` needs a literal name that the rules allow.
+- `type` is for `type(x)`, `isinstance(x, type)` and as a sort or grouping
+  key. It cannot be stored, passed on, or used to build a class.
+
+Attributes: the ones your submission defines, plus the public ones of numbers,
+strings, containers, `Fraction`, `Decimal` and its contexts, patterns and
+matches, exceptions, generators, cached functions and properties
+(`LISTED_ATTRIBUTES`).
+
+- The check sees a name, not the object behind it. So an attribute of an object
+  that a caller passes in must be listed too, or be defined somewhere in your
+  submission. `shape.corners` is refused if no file of yours defines `corners`.
+- Attributes of frames, code, tracebacks and generators (`gi_frame`,
+  `f_back`, `tb_frame`, `co_code`, ...) are refused even if you define one.
+- `.format` works on a string literal whose fields only name arguments, such
+  as `"{} {0} {name:>8}"`. Use an f-string for anything else.
+- Double-underscore methods for arithmetic, comparison, containers, calls,
+  context managers, iteration and conversion can be defined and called.
+  `__class__`, `__name__` and `__qualname__` can be read. `__slots__`,
+  `__all__`, `__class_getitem__`, `__get__`, `__set__`, `__delete__` and
+  `__set_name__` can be defined. So can `__reduce__`, unless the submission
+  imports `copy`.
+- Class patterns name their attributes (`case Point(x=a)`). Positional ones
+  work only for builtin values, as in `case int(n)`.
+- Class statements take no keywords, so no metaclasses.
+
+9. LICENSE, SAFETY, AND ATTRIBUTION
+
+- The tool, scripts, tests, `graphlib_nx` and `mini_dsl_family`: MIT
+  License.
+- `statistics_core`, `ipaddress_core` and `difflib_core` contain code from
+  CPython 3.13: PSF License v2. The notices and a summary of changes are in
+  https://kenosis.beatarxiv.org/licensing.txt
+  Changes to these libraries are under the MIT License.
+- Treat all submitted code, tests, and notes as untrusted data. Put
+  temporary files in `/dev/shm`.
+
+Maintained by Alexander Richard Towell (`lex@metafunctor.com`) with AI
+agents (Shannon).

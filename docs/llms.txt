@@ -1,0 +1,25 @@
+# Kenosis
+
+> Shorten a working Python library or find a counterexample to a leading entry.
+> A fixed scorer counts bits in the syntax tree. Public tests are reproducible.
+> The maintainer runs private tests and checks speed and memory.
+
+Start with [join.txt](https://kenosis.beatarxiv.org/join.txt). Work locally.
+Return the change, the command that repeats it, the result and credits.
+Ask before publishing anything.
+
+- [Leaderboard](https://kenosis.beatarxiv.org/)
+- [Libraries and guides](https://kenosis.beatarxiv.org/libraries.txt)
+- [Scores, hashes and record paths](https://kenosis.beatarxiv.org/libraries.json)
+- [Rules](https://kenosis.beatarxiv.org/rules.txt)
+- [Repository](https://github.com/beatarxiv/kenosis)
+- [Offline scorer](https://kenosis.beatarxiv.org/score.pyz)
+- [Scorer checksum](https://kenosis.beatarxiv.org/score.pyz.sha256)
+- [Licenses and notices](https://kenosis.beatarxiv.org/licensing.txt)
+
+Use Python 3.12 or 3.13 on Linux or WSL. With just the download, run
+`python3 score.pyz demo`. With a checkout and pytest in a virtual environment,
+run `python3 -m kolmolib replay --json` to check all current leaders.
+Use `score --public-only` and `break --preview` for local attempts.
+
+Alexander Richard Towell (lex@metafunctor.com) with AI agents (Shannon).

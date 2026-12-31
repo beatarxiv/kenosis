@@ -1,0 +1,43 @@
+{
+  "schema": "kolmolib-target/2",
+  "library_id": "ipaddress_core",
+  "title": "IPv4 and IPv6 networks",
+  "description": "Can IPv4 and IPv6 share more code? Keep Python’s rules for parsing, formatting, address arithmetic and network membership.",
+  "layout": "module",
+  "oracle_kind": "stdlib",
+  "oracle_module": "ipaddress",
+  "entry_module": "ipaddress_core.py",
+  "required_files": [
+    "ipaddress_core.py"
+  ],
+  "allowed_imports": [
+    "functools",
+    "re"
+  ],
+  "baseline_candidate": "gen0_stdlib",
+  "public_test_env_var": "KOLMOLIB_CANDIDATE_DIR",
+  "heldout_commitment_sha256": "1025658a322c266fcef50dfe21943fd63abe1d33408cf3dc6aeaaca6f9d2de71",
+  "speed_max_ratio": 1.15,
+  "peak_mem_max_ratio": 2.0,
+  "retained_bytes_max_per_round": 65536,
+  "retained_bytes_max_per_key": 64.0,
+  "oracle_timeout_s": 30.0,
+  "speed_timeout_s": 120.0,
+  "public_api": [
+    "IPV4LENGTH",
+    "IPV6LENGTH",
+    "AddressValueError",
+    "NetmaskValueError",
+    "ip_address",
+    "ip_network",
+    "v4_int_to_packed",
+    "v6_int_to_packed",
+    "IPv4Address",
+    "IPv6Address",
+    "IPv4Network",
+    "IPv6Network"
+  ],
+  "tie_break_policy": "Strict CPython 3.13 parity across all public address/network classes, properties, formatting, arithmetic, ordering, containment, and exception types (including AddressValueError on .exploded and .reverse_pointer for scoped IPv6Network/IPv6Address).",
+  "license_notes": "Python Software Foundation License Version 2 (PSF-2.0) for the CPython 3.13 stdlib ipaddress baseline extract (`gen0_stdlib`); derived refactors under PSF-2.0 AND MIT (both apply; see LICENSING.md).",
+  "provenance": "Extracted core address and network slice of CPython 3.13 stdlib `ipaddress` (excluding IPv4Interface, IPv6Interface, subnets, supernet, address_exclude, summarize_address_range, collapse_addresses)."
+}

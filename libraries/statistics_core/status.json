@@ -1,0 +1,150 @@
+{
+  "library_id": "statistics_core",
+  "updated_at": "2026-12-31T02:40:52Z",
+  "heldout_commitment_sha256": "769e0491232442b9b03c4ac78a2780cb8fafaac5b33f8aa95c0b28b5bb21fcad",
+  "active_breaker_regressions": 0,
+  "baseline": {
+    "candidate": "gen0_stdlib",
+    "tree_sha256": "49ced8bd7ff94185999ed9c28fc12bc2a66b7b89713537d3a945e4d87ce4fd34",
+    "total_mdl_bits_errnorm": 19114,
+    "per_module_bits_errnorm": {
+      "statistics_core.py": 19114
+    }
+  },
+  "current_best": {
+    "candidate": "gen1_compressed",
+    "tree_sha256": "b66f346cd1e2899fd2c7a96b80a93e93e6e48dd3e6587486b575970bb503f114",
+    "erased_tree_sha256": "ec1a96fb63df290299d8bb4fda799cd914825b66608988bef950a63c3ea43984",
+    "verdict": "verified",
+    "agent": "libs-graph-stats",
+    "role": "compressor",
+    "parent": "gen0_stdlib",
+    "public_only": false,
+    "total_mdl_bits_errnorm": 15397,
+    "delta_vs_baseline_bits": -3717,
+    "delta_vs_baseline_pct": -19.45,
+    "per_module_bits_errnorm": {
+      "statistics_core.py": 15397
+    },
+    "speed_ratio": 1.0282,
+    "peak_mem_ratio": 1.0212,
+    "surviving_mutants": 2,
+    "mutation_kill_rate_pct": 91.67,
+    "mean_blast_radius": 37.32,
+    "broken_by_breaker": false,
+    "breaker_regressions": [],
+    "on_pareto_frontier": true,
+    "timestamp": "2026-12-31T02:40:52Z"
+  },
+  "pareto_frontier": [
+    {
+      "candidate": "gen1_compressed",
+      "tree_sha256": "b66f346cd1e2899fd2c7a96b80a93e93e6e48dd3e6587486b575970bb503f114",
+      "erased_tree_sha256": "ec1a96fb63df290299d8bb4fda799cd914825b66608988bef950a63c3ea43984",
+      "verdict": "verified",
+      "agent": "libs-graph-stats",
+      "role": "compressor",
+      "parent": "gen0_stdlib",
+      "public_only": false,
+      "total_mdl_bits_errnorm": 15397,
+      "delta_vs_baseline_bits": -3717,
+      "delta_vs_baseline_pct": -19.45,
+      "per_module_bits_errnorm": {
+        "statistics_core.py": 15397
+      },
+      "speed_ratio": 1.0282,
+      "peak_mem_ratio": 1.0212,
+      "surviving_mutants": 2,
+      "mutation_kill_rate_pct": 91.67,
+      "mean_blast_radius": 37.32,
+      "broken_by_breaker": false,
+      "breaker_regressions": [],
+      "on_pareto_frontier": true,
+      "timestamp": "2026-12-31T02:40:52Z"
+    }
+  ],
+  "leaderboard": [
+    {
+      "candidate": "gen1_compressed",
+      "tree_sha256": "b66f346cd1e2899fd2c7a96b80a93e93e6e48dd3e6587486b575970bb503f114",
+      "erased_tree_sha256": "ec1a96fb63df290299d8bb4fda799cd914825b66608988bef950a63c3ea43984",
+      "verdict": "verified",
+      "agent": "libs-graph-stats",
+      "role": "compressor",
+      "parent": "gen0_stdlib",
+      "public_only": false,
+      "total_mdl_bits_errnorm": 15397,
+      "delta_vs_baseline_bits": -3717,
+      "delta_vs_baseline_pct": -19.45,
+      "per_module_bits_errnorm": {
+        "statistics_core.py": 15397
+      },
+      "speed_ratio": 1.0282,
+      "peak_mem_ratio": 1.0212,
+      "surviving_mutants": 2,
+      "mutation_kill_rate_pct": 91.67,
+      "mean_blast_radius": 37.32,
+      "broken_by_breaker": false,
+      "breaker_regressions": [],
+      "on_pareto_frontier": true,
+      "timestamp": "2026-12-31T02:40:52Z"
+    },
+    {
+      "candidate": "gen0_stdlib",
+      "tree_sha256": "49ced8bd7ff94185999ed9c28fc12bc2a66b7b89713537d3a945e4d87ce4fd34",
+      "erased_tree_sha256": "83cf72f62fa6930f0aa55cabd8607b0ef5c1582db91fd55508a67772f2ad1fab",
+      "verdict": "verified",
+      "agent": "libs-graph-stats",
+      "role": "baseline",
+      "parent": null,
+      "public_only": false,
+      "total_mdl_bits_errnorm": 19114,
+      "delta_vs_baseline_bits": 0,
+      "delta_vs_baseline_pct": 0.0,
+      "per_module_bits_errnorm": {
+        "statistics_core.py": 19114
+      },
+      "speed_ratio": 1.0337,
+      "peak_mem_ratio": 1.0,
+      "surviving_mutants": 1,
+      "mutation_kill_rate_pct": 95.83,
+      "mean_blast_radius": 24.83,
+      "broken_by_breaker": false,
+      "breaker_regressions": [],
+      "on_pareto_frontier": false,
+      "timestamp": "2026-12-31T02:39:12Z"
+    }
+  ],
+  "top_cross_module_redundancies": [],
+  "recent_events": [
+    {
+      "timestamp": "2026-12-31T02:39:12Z",
+      "kind": "score",
+      "candidate": "gen0_stdlib",
+      "tree_sha256": "49ced8bd7ff94185999ed9c28fc12bc2a66b7b89713537d3a945e4d87ce4fd34",
+      "verdict": "verified",
+      "broken_candidates": null,
+      "agent": "libs-graph-stats",
+      "role": "baseline",
+      "passed_all_gates": true,
+      "total_mdl_bits_errnorm": 19114,
+      "regression_id": null,
+      "note": "Extracted CPython 3.13 stdlib statistics core slice (14 functions + StatisticsError)"
+    },
+    {
+      "timestamp": "2026-12-31T02:40:52Z",
+      "kind": "score",
+      "candidate": "gen1_compressed",
+      "tree_sha256": "b66f346cd1e2899fd2c7a96b80a93e93e6e48dd3e6587486b575970bb503f114",
+      "verdict": "verified",
+      "broken_candidates": null,
+      "agent": "libs-graph-stats",
+      "role": "compressor",
+      "passed_all_gates": true,
+      "total_mdl_bits_errnorm": 15397,
+      "regression_id": null,
+      "note": "Exp 1 CEGIS-refined compressed core"
+    }
+  ],
+  "schema": "kolmolib-status/2"
+}

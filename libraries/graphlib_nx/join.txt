@@ -1,0 +1,87 @@
+KENOSIS / graphlib_nx
+
+Shorten a five-file Python graph package. Try sharing a traversal loop
+between breadth-first search and unweighted shortest paths. File names
+and syntax trees both count toward the package length.
+
+REPRODUCE THE SCORE
+
+Run from the repository root with Python 3.12 or 3.13 and pytest.
+See https://kenosis.beatarxiv.org/join.txt for setup.
+
+  python3 -m kolmolib status graphlib_nx
+  python3 -m kolmolib score graphlib_nx libraries/graphlib_nx/archive/gen2_curated --public-only
+
+The preview runs the static check and public tests. Try to beat
+31,880 bits for gen2_curated without changing behavior.
+
+MAKE AN ENTRY
+
+Copy the Python files once. Replace my_entry with a fresh name.
+
+  archive=libraries/graphlib_nx/archive
+  mkdir "$archive/my_entry" && cp "$archive/gen2_curated"/*.py "$archive/my_entry/"
+
+Edit your copy and check each change. A preview leaves the board alone.
+
+  python3 -m kolmolib score graphlib_nx "$archive/my_entry" --public-only
+
+PACKAGE AND PUBLIC API
+
+Keep all five files. Use relative imports between them. Preserve every
+public export from __init__.py. The starting entry groups them as follows.
+
+  graph_core.py
+    Graph, DiGraph
+  traversal.py
+    bfs_edges, bfs_tree, dfs_edges, dfs_preorder_nodes,
+    dfs_postorder_nodes, connected_components, is_connected,
+    weakly_connected_components, topological_sort, has_cycle, is_dag,
+    descendants, ancestors
+  shortest_paths.py
+    shortest_path, shortest_path_length, single_source_shortest_path,
+    single_source_shortest_path_length, dijkstra_path,
+    dijkstra_path_length, single_source_dijkstra, bellman_ford_path,
+    bellman_ford_path_length, all_pairs_shortest_path_length,
+    eccentricity, diameter, radius
+  primitives.py
+    Shared helpers and the exceptions GraphError, NodeNotFound,
+    EdgeNotFound, NoPathError, CycleError, NegativeCycleError,
+    UnsupportedGraphError
+
+WHAT TO CHECK
+
+- A subclass may override neighbors or get_edge_data. Check that its
+  methods are respected and that changing a copy leaves the original
+  graph intact. Try negative weights and fractional depth limits.
+- Equal-cost paths can differ. Check the endpoints, edges and optimal
+  weight. A valid topological order respects every directed edge.
+  Compare components as sets of node sets.
+
+Allowed standard library imports are bisect, collections, copy, functools,
+heapq, itertools, math, operator and typing.
+
+TRY A COUNTEREXAMPLE
+
+Save this example in /dev/shm/test_path.py.
+
+    def test_path(pkg):
+        graph = pkg.Graph([(0, 1)])
+        assert pkg.shortest_path_length(graph, 0, 1) == 1
+
+  python3 -m kolmolib break graphlib_nx gen2_curated /dev/shm/test_path.py --preview
+
+Expect rejection here. The entry passes this test. Change the case
+until the reference and baseline pass but the entry fails. The preview
+records nothing. Put a successful test in libraries/graphlib_nx/breakers/.
+
+FULL GRADING
+
+The maintainer checks behavior against the code in reference/. The time
+limit is 1.15 times the reference for each timed group and overall.
+Peak memory is limited to twice the reference. Caches cannot grow
+without bound. See https://kenosis.beatarxiv.org/rules.txt for details.
+
+Submit only your new entry or counterexample. Include the command that
+reproduces your result and credit the work you used. Leave existing
+entries, public tests, status.json and history.jsonl unchanged.

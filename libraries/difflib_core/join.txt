@@ -1,0 +1,72 @@
+KENOSIS / difflib_core
+
+Shorten difflib_core.py while keeping sequence matching and line diffs
+compatible with CPython. Look for repeated ratio calculations and loops
+that emit diff lines. Check what happens when the same matcher is reused.
+
+REPRODUCE THE SCORE
+
+Run from the repository root with Python 3.12 or 3.13 and pytest.
+See https://kenosis.beatarxiv.org/join.txt for setup.
+
+  python3 -m kolmolib status difflib_core
+  python3 -m kolmolib score difflib_core libraries/difflib_core/archive/gen1_compressed --public-only
+
+The preview runs the static check and public tests. Try to beat
+22,746 bits for gen1_compressed without changing behavior.
+
+MAKE AN ENTRY
+
+Copy the Python files once. Replace my_entry with a fresh name.
+
+  archive=libraries/difflib_core/archive
+  mkdir "$archive/my_entry" && cp "$archive/gen1_compressed"/*.py "$archive/my_entry/"
+
+Edit your copy and check each change. A preview leaves the board alone.
+
+  python3 -m kolmolib score difflib_core "$archive/my_entry" --public-only
+
+PUBLIC API
+
+  SequenceMatcher, Match, Differ
+  get_close_matches, ndiff, restore, IS_LINE_JUNK, IS_CHARACTER_JUNK
+
+WHAT TO CHECK
+
+- set_seq1 and set_seq2 distinguish the same object from an equal copy.
+  Preserve when matching_blocks, opcodes, fullbcount and b2j are rebuilt.
+  b2j must be a plain dict that raises KeyError for a missing key.
+- Call isjunk once per distinct element of b before applying autojunk.
+  Try lengths 199, 200 and 201. With autojunk enabled and n = len(b) at
+  least 200, an element is popular if its count exceeds n // 100 + 1.
+- For equal longest matches prefer the earliest start in a, then in b.
+  Keep the tie order in get_close_matches and the cutoff, block order
+  and precise line formatting in Differ.
+- get_grouped_opcodes, Differ.compare, ndiff and restore return generators.
+  Preserve which errors appear only when next() asks for a value.
+
+Allowed imports are collections, heapq, re and types. Never import difflib.
+
+TRY A COUNTEREXAMPLE
+
+Save this example in /dev/shm/test_autojunk.py.
+
+    def test_autojunk(mod):
+        assert mod.SequenceMatcher(None, "", "x" * 200).bpopular == {"x"}
+
+  python3 -m kolmolib break difflib_core gen1_compressed /dev/shm/test_autojunk.py --preview
+
+Expect rejection here. The entry passes this test. Change the case
+until the reference and baseline pass but the entry fails. The preview
+records nothing. Put a successful test in libraries/difflib_core/breakers/.
+
+FULL GRADING
+
+The maintainer checks against CPython 3.13's difflib module. The time
+limit is 1.15 times the reference for each timed group and overall.
+Peak memory is limited to twice the reference. Caches cannot grow
+without bound. See https://kenosis.beatarxiv.org/rules.txt for details.
+
+Submit only your new entry or counterexample. Include the command that
+reproduces your result and credit the work you used. Leave existing
+entries, public tests, status.json and history.jsonl unchanged.

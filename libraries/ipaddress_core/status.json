@@ -1,0 +1,239 @@
+{
+  "library_id": "ipaddress_core",
+  "updated_at": "2026-12-31T02:41:57Z",
+  "heldout_commitment_sha256": "1025658a322c266fcef50dfe21943fd63abe1d33408cf3dc6aeaaca6f9d2de71",
+  "active_breaker_regressions": 1,
+  "baseline": {
+    "candidate": "gen0_stdlib",
+    "tree_sha256": "b1c5cacacfefd0d802a7d41cd4df1c4e3809ecddf441996d3cf6532fee61a656",
+    "total_mdl_bits_errnorm": 52641,
+    "per_module_bits_errnorm": {
+      "ipaddress_core.py": 52641
+    }
+  },
+  "current_best": {
+    "candidate": "gen1_clean",
+    "tree_sha256": "19e16d53b5f96ec32bf3e00f82a7efe46327e2bd0d566378cd2b7b6b24245771",
+    "erased_tree_sha256": "d40a2ffac6f058155c39d3a1d3d3a27b69caf77c455ed8c3fc9ea89071637af9",
+    "verdict": "verified",
+    "agent": "libs-ip-diff",
+    "role": "compressor",
+    "parent": "gen0_stdlib",
+    "public_only": false,
+    "total_mdl_bits_errnorm": 42295,
+    "delta_vs_baseline_bits": -10346,
+    "delta_vs_baseline_pct": -19.65,
+    "per_module_bits_errnorm": {
+      "ipaddress_core.py": 42295
+    },
+    "speed_ratio": 1.0715,
+    "peak_mem_ratio": 1.0419,
+    "surviving_mutants": 1,
+    "mutation_kill_rate_pct": 95.83,
+    "mean_blast_radius": 220.13,
+    "broken_by_breaker": false,
+    "breaker_regressions": [],
+    "on_pareto_frontier": true,
+    "timestamp": "2026-12-31T02:41:57Z"
+  },
+  "pareto_frontier": [
+    {
+      "candidate": "gen1_clean",
+      "tree_sha256": "19e16d53b5f96ec32bf3e00f82a7efe46327e2bd0d566378cd2b7b6b24245771",
+      "erased_tree_sha256": "d40a2ffac6f058155c39d3a1d3d3a27b69caf77c455ed8c3fc9ea89071637af9",
+      "verdict": "verified",
+      "agent": "libs-ip-diff",
+      "role": "compressor",
+      "parent": "gen0_stdlib",
+      "public_only": false,
+      "total_mdl_bits_errnorm": 42295,
+      "delta_vs_baseline_bits": -10346,
+      "delta_vs_baseline_pct": -19.65,
+      "per_module_bits_errnorm": {
+        "ipaddress_core.py": 42295
+      },
+      "speed_ratio": 1.0715,
+      "peak_mem_ratio": 1.0419,
+      "surviving_mutants": 1,
+      "mutation_kill_rate_pct": 95.83,
+      "mean_blast_radius": 220.13,
+      "broken_by_breaker": false,
+      "breaker_regressions": [],
+      "on_pareto_frontier": true,
+      "timestamp": "2026-12-31T02:41:57Z"
+    },
+    {
+      "candidate": "gen0_stdlib",
+      "tree_sha256": "b1c5cacacfefd0d802a7d41cd4df1c4e3809ecddf441996d3cf6532fee61a656",
+      "erased_tree_sha256": "584beb744d40b0cc3db193108ec8ca096b0e4dbceb8b981359bd66b2a38a9f84",
+      "verdict": "verified",
+      "agent": "baseline",
+      "role": "baseline",
+      "parent": null,
+      "public_only": false,
+      "total_mdl_bits_errnorm": 52641,
+      "delta_vs_baseline_bits": 0,
+      "delta_vs_baseline_pct": 0.0,
+      "per_module_bits_errnorm": {
+        "ipaddress_core.py": 52641
+      },
+      "speed_ratio": 0.9973,
+      "peak_mem_ratio": 1.0011,
+      "surviving_mutants": 3,
+      "mutation_kill_rate_pct": 87.5,
+      "mean_blast_radius": 191,
+      "broken_by_breaker": false,
+      "breaker_regressions": [],
+      "on_pareto_frontier": true,
+      "timestamp": "2026-12-31T02:41:24Z"
+    }
+  ],
+  "leaderboard": [
+    {
+      "candidate": "gen1_clean",
+      "tree_sha256": "19e16d53b5f96ec32bf3e00f82a7efe46327e2bd0d566378cd2b7b6b24245771",
+      "erased_tree_sha256": "d40a2ffac6f058155c39d3a1d3d3a27b69caf77c455ed8c3fc9ea89071637af9",
+      "verdict": "verified",
+      "agent": "libs-ip-diff",
+      "role": "compressor",
+      "parent": "gen0_stdlib",
+      "public_only": false,
+      "total_mdl_bits_errnorm": 42295,
+      "delta_vs_baseline_bits": -10346,
+      "delta_vs_baseline_pct": -19.65,
+      "per_module_bits_errnorm": {
+        "ipaddress_core.py": 42295
+      },
+      "speed_ratio": 1.0715,
+      "peak_mem_ratio": 1.0419,
+      "surviving_mutants": 1,
+      "mutation_kill_rate_pct": 95.83,
+      "mean_blast_radius": 220.13,
+      "broken_by_breaker": false,
+      "breaker_regressions": [],
+      "on_pareto_frontier": true,
+      "timestamp": "2026-12-31T02:41:57Z"
+    },
+    {
+      "candidate": "gen0_stdlib",
+      "tree_sha256": "b1c5cacacfefd0d802a7d41cd4df1c4e3809ecddf441996d3cf6532fee61a656",
+      "erased_tree_sha256": "584beb744d40b0cc3db193108ec8ca096b0e4dbceb8b981359bd66b2a38a9f84",
+      "verdict": "verified",
+      "agent": "baseline",
+      "role": "baseline",
+      "parent": null,
+      "public_only": false,
+      "total_mdl_bits_errnorm": 52641,
+      "delta_vs_baseline_bits": 0,
+      "delta_vs_baseline_pct": 0.0,
+      "per_module_bits_errnorm": {
+        "ipaddress_core.py": 52641
+      },
+      "speed_ratio": 0.9973,
+      "peak_mem_ratio": 1.0011,
+      "surviving_mutants": 3,
+      "mutation_kill_rate_pct": 87.5,
+      "mean_blast_radius": 191,
+      "broken_by_breaker": false,
+      "breaker_regressions": [],
+      "on_pareto_frontier": true,
+      "timestamp": "2026-12-31T02:41:24Z"
+    }
+  ],
+  "top_cross_module_redundancies": [
+    {
+      "kind": "exact_subtree",
+      "occurrences": 7,
+      "distinct_files": 1,
+      "distinct_scopes": 7,
+      "files": [
+        "ipaddress_core.py"
+      ],
+      "locations": [
+        "ipaddress_core.py:_BaseAddress.is_global",
+        "ipaddress_core.py:_BaseAddress.is_link_local",
+        "ipaddress_core.py:_BaseAddress.is_loopback",
+        "ipaddress_core.py:_BaseAddress.is_multicast",
+        "ipaddress_core.py:_BaseAddress.is_private",
+        "ipaddress_core.py:_BaseAddress.is_reserved",
+        "ipaddress_core.py:_BaseAddress.is_unspecified"
+      ],
+      "skeleton_nodes": 10,
+      "hole_count": 0,
+      "unit_bits_est": 80,
+      "estimated_global_savings_bits": 267,
+      "template_preview": "(v4 := self.ipv4_mapped) is not None"
+    },
+    {
+      "kind": "param_motif",
+      "occurrences": 3,
+      "distinct_files": 1,
+      "distinct_scopes": 3,
+      "files": [
+        "ipaddress_core.py"
+      ],
+      "locations": [
+        "ipaddress_core.py:_BaseAddress.is_link_local",
+        "ipaddress_core.py:_BaseAddress.is_loopback",
+        "ipaddress_core.py:_BaseAddress.is_multicast"
+      ],
+      "skeleton_nodes": 26,
+      "hole_count": 2,
+      "unit_bits_est": 173,
+      "estimated_global_savings_bits": 141,
+      "template_preview": "return v4.__H0__ if (v4 := self.ipv4_mapped) is not None else self in self._constants.__H1__"
+    },
+    {
+      "kind": "exact_subtree",
+      "occurrences": 5,
+      "distinct_files": 1,
+      "distinct_scopes": 5,
+      "files": [
+        "ipaddress_core.py"
+      ],
+      "locations": [
+        "ipaddress_core.py:IPv6Network.hosts",
+        "ipaddress_core.py:_BaseNetwork.__getitem__",
+        "ipaddress_core.py:_BaseNetwork.__iter__",
+        "ipaddress_core.py:_BaseNetwork.hosts",
+        "ipaddress_core.py:_BaseNetwork.num_addresses"
+      ],
+      "skeleton_nodes": 12,
+      "hole_count": 0,
+      "unit_bits_est": 59,
+      "estimated_global_savings_bits": 71,
+      "template_preview": "lo, hi = self._bounds()"
+    }
+  ],
+  "recent_events": [
+    {
+      "timestamp": "2026-12-31T02:41:24Z",
+      "kind": "score",
+      "candidate": "gen0_stdlib",
+      "tree_sha256": "b1c5cacacfefd0d802a7d41cd4df1c4e3809ecddf441996d3cf6532fee61a656",
+      "verdict": "verified",
+      "broken_candidates": null,
+      "agent": "baseline",
+      "role": "baseline",
+      "passed_all_gates": true,
+      "total_mdl_bits_errnorm": 52641,
+      "regression_id": null,
+      "note": "CPython 3.13 ipaddress core API baseline slice"
+    },
+    {
+      "timestamp": "2026-12-31T02:41:57Z",
+      "kind": "score",
+      "candidate": "gen1_clean",
+      "tree_sha256": "19e16d53b5f96ec32bf3e00f82a7efe46327e2bd0d566378cd2b7b6b24245771",
+      "verdict": "verified",
+      "broken_candidates": null,
+      "agent": "libs-ip-diff",
+      "role": "compressor",
+      "passed_all_gates": true,
+      "total_mdl_bits_errnorm": 42295,
+      "regression_id": null,
+      "note": "Cross-version IPv4/IPv6 unification, typed flag delegation, compact IANA tables, and CPython 3.13 scoped IPv6Network parity"
+    }
+  ],
+  "schema": "kolmolib-status/2"
+}

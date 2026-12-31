@@ -1,0 +1,41 @@
+{
+  "schema": "kolmolib-target/2",
+  "library_id": "difflib_core",
+  "title": "Sequence matching and diffs",
+  "description": "Match two sequences and turn their differences into an edit script. Keep Python’s lazy output, junk filtering and caching behavior.",
+  "layout": "module",
+  "oracle_kind": "stdlib",
+  "oracle_module": "difflib",
+  "entry_module": "difflib_core.py",
+  "required_files": [
+    "difflib_core.py"
+  ],
+  "allowed_imports": [
+    "collections",
+    "heapq",
+    "re",
+    "types"
+  ],
+  "baseline_candidate": "gen0_stdlib",
+  "public_test_env_var": "KOLMOLIB_CANDIDATE_DIR",
+  "heldout_commitment_sha256": "370f3518ef9f1b62dc261fbfe9985cdb9b78cbb30e1993f607f99dbbf5d29ecf",
+  "speed_max_ratio": 1.15,
+  "peak_mem_max_ratio": 2.0,
+  "retained_bytes_max_per_round": 65536,
+  "retained_bytes_max_per_key": 64.0,
+  "oracle_timeout_s": 30.0,
+  "speed_timeout_s": 120.0,
+  "public_api": [
+    "SequenceMatcher",
+    "Match",
+    "get_close_matches",
+    "Differ",
+    "ndiff",
+    "restore",
+    "IS_LINE_JUNK",
+    "IS_CHARACTER_JUNK"
+  ],
+  "tie_break_policy": "Strict CPython 3.13 parity for SequenceMatcher longest-match tie-breaking (earliest i, then earliest j), autojunk >=200 threshold, Differ/ndiff formatting, lazy generators, and get_close_matches tie ordering.",
+  "license_notes": "Python Software Foundation License Version 2 (PSF-2.0) for the CPython 3.13 stdlib difflib baseline extract (`gen0_stdlib`); derived refactors under PSF-2.0 AND MIT (both apply; see LICENSING.md).",
+  "provenance": "Extracted 8-symbol core slice of CPython 3.13 stdlib `difflib` (excluding HtmlDiff, unified_diff, context_diff, diff_bytes)."
+}

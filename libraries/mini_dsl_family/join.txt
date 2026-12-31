@@ -1,0 +1,87 @@
+KENOSIS / mini_dsl_family
+
+Shorten six small languages together. The baseline is the only verified
+entry. Start by finding a repeated rule, such as how to read a quoted
+string, and sharing it between kv_stencil and tag_filter.
+
+REPRODUCE THE SCORE
+
+Run from the repository root with Python 3.12 or 3.13 and pytest.
+See https://kenosis.beatarxiv.org/join.txt for setup.
+
+  python3 -m kolmolib status mini_dsl_family
+  python3 -m kolmolib score mini_dsl_family libraries/mini_dsl_family/archive/gen0_uncompressed --public-only
+
+The preview runs the static check and public tests. Try to beat
+73,864 bits for gen0_uncompressed without changing behavior.
+
+MAKE AN ENTRY
+
+Copy the Python files once. Replace my_entry with a fresh name.
+
+  archive=libraries/mini_dsl_family/archive
+  mkdir "$archive/my_entry" && cp "$archive/gen0_uncompressed"/*.py "$archive/my_entry/"
+
+Edit your copy and check each change. A preview leaves the board alone.
+
+  python3 -m kolmolib score mini_dsl_family "$archive/my_entry" --public-only
+
+THE SEVEN FILES
+
+  basis.py           Helpers shared across the family
+  kv_stencil.py      Indented configuration
+                     parse_stencil, get_path
+  tag_filter.py      Boolean queries
+                     compile_filter, match_filter, filter_records
+  cron_span.py       Schedules and ranges
+                     parse_schedule, matches, next_match, overlaps
+  ver_constraint.py  Version and channel constraints
+                     parse_version, satisfies, select_best
+  csv_schema.py      Typed delimited tables
+                     parse_schema, parse_table
+  route_tmpl.py      Path templates
+                     match_route, Router
+
+Keep all seven files. Every member must expose SpecError, a subclass of
+ValueError. The contract is libraries/mini_dsl_family/specs/train_specs.md.
+
+WHAT TO CHECK
+
+- The score counts basis.py once, then each member given the basis.
+  Each use of a basis name still costs bits. Compare the total before
+  and after moving a helper. The grader renames basis helpers and their
+  uses together. Inspect top_cross_module_redundancies in status.json.
+- Test escaping, dedents, Boolean precedence, schedules that wrap past
+  midnight, prerelease constraints and CSV quoting. Changing an earlier
+  result must leave later calls unaffected.
+- For tied versions, select_best prefers no channel, then the smallest
+  channel in lexical order. For routes of equal rank, Router chooses
+  the lexically smallest canonical pattern.
+
+Members can import basis. They cannot import one another, and basis
+cannot import members. Allowed standard library imports are __future__,
+collections, functools, itertools, math, re, string and typing.
+
+TEST A NEW ENTRY
+
+A Breaker test must pass on the baseline, so it cannot target the
+baseline itself. To test a new entry, use the family fixture.
+
+    def test_escaping(family):
+        text = 'label = "a#b"'
+        assert family.kv_stencil.parse_stencil(text) == {"label": "a#b"}
+
+Try other quoted strings and use the Breaker preview in docs/join.txt.
+To extend the family, write a new language against basis.py. The
+transfer command measures just the added code.
+
+FULL GRADING
+
+The maintainer checks behavior against the code in reference/. The time
+limit is 1.25 times the reference for each timed group and overall.
+Peak memory is limited to twice the reference. Caches cannot grow
+without bound. See https://kenosis.beatarxiv.org/rules.txt for details.
+
+Submit only your new entry or counterexample. Include the command that
+reproduces your result and credit the work you used. Leave existing
+entries, public tests, status.json and history.jsonl unchanged.

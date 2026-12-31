@@ -1,0 +1,72 @@
+KENOSIS / statistics_core
+
+Shorten 14 statistics functions in statistics_core.py. The starting
+entry already shares one helper across four measures of spread. Look
+for similar overlap in the averages. Keep result types exact.
+
+REPRODUCE THE SCORE
+
+Run from the repository root with Python 3.12 or 3.13 and pytest.
+See https://kenosis.beatarxiv.org/join.txt for setup.
+
+  python3 -m kolmolib status statistics_core
+  python3 -m kolmolib score statistics_core libraries/statistics_core/archive/gen1_compressed --public-only
+
+The preview runs the static check and public tests. Try to beat
+15,397 bits for gen1_compressed without changing behavior.
+
+MAKE AN ENTRY
+
+Copy the Python files once. Replace my_entry with a fresh name.
+
+  archive=libraries/statistics_core/archive
+  mkdir "$archive/my_entry" && cp "$archive/gen1_compressed"/*.py "$archive/my_entry/"
+
+Edit your copy and check each change. A preview leaves the board alone.
+
+  python3 -m kolmolib score statistics_core "$archive/my_entry" --public-only
+
+PUBLIC API
+
+  Averages     mean, fmean, geometric_mean, harmonic_mean
+  Medians      median, median_low, median_high, median_grouped
+  Modes        mode, multimode
+  Spread       pvariance, variance, pstdev, stdev
+  Errors       StatisticsError, a subclass of ValueError
+
+WHAT TO CHECK
+
+- Preserve int, float, Fraction and Decimal results. Check cancellation
+  with large opposite values, subnormal floats, NaN and infinity.
+- Give mean a one-pass generator. A second iteration may see no data.
+- With equally frequent values, mode returns the first one encountered.
+  multimode keeps first-appearance order. Match the exception types on
+  empty inputs and samples that are too small.
+
+Allowed imports are bisect, collections, decimal, fractions, functools,
+itertools, math, numbers, operator, sys and typing. Never import statistics
+or _statistics.
+
+TRY A COUNTEREXAMPLE
+
+Save this example in /dev/shm/test_mean.py.
+
+    def test_mean(mod):
+        assert mod.mean(iter([1, 2, 3])) == 2
+
+  python3 -m kolmolib break statistics_core gen1_compressed /dev/shm/test_mean.py --preview
+
+Expect rejection here. The entry passes this test. Change the case
+until the reference and baseline pass but the entry fails. The preview
+records nothing. Put a successful test in libraries/statistics_core/breakers/.
+
+FULL GRADING
+
+The maintainer checks against CPython 3.13's statistics module. The time
+limit is 1.15 times the reference for each timed group and overall.
+Peak memory is limited to twice the reference. Caches cannot grow
+without bound. See https://kenosis.beatarxiv.org/rules.txt for details.
+
+Submit only your new entry or counterexample. Include the command that
+reproduces your result and credit the work you used. Leave existing
+entries, public tests, status.json and history.jsonl unchanged.

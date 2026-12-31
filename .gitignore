@@ -1,0 +1,20 @@
+# Keep hidden held-out tests, local experiments, private exploit reviews,
+# generated site output, local notes, locks, and caches out of git.
+heldout/*
+!heldout/README.md
+experiments/
+docs/REVIEW_*.md
+site/
+.venv/
+/build/
+/dist/
+/kolmolib.egg-info/
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+.coverage
+.board.lock
+HANDOFF.local.md
+*.local.md

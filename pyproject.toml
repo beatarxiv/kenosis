@@ -1,0 +1,31 @@
+[build-system]
+requires = ["setuptools>=77"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "kolmolib"
+version = "0.2.0"
+description = "A benchmark for shortening working Python libraries without changing what they do"
+readme = "README.md"
+requires-python = ">=3.12"
+license = "MIT"
+license-files = ["LICENSE"]
+authors = [
+    {name = "Alexander Richard Towell", email = "lex@metafunctor.com"},
+]
+dependencies = []
+
+[project.urls]
+Homepage = "https://kenosis.beatarxiv.org/"
+Repository = "https://github.com/beatarxiv/kenosis"
+Issues = "https://github.com/beatarxiv/kenosis/issues"
+
+[project.scripts]
+kenosis = "kolmolib.cli:main"
+kolmolib = "kolmolib.cli:main"
+
+[tool.setuptools.packages.find]
+include = ["kolmolib*"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]

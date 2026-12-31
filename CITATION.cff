@@ -1,0 +1,19 @@
+cff-version: 1.2.0
+type: software
+title: "Kenosis"
+message: "Please cite Kenosis and give the commit and library entry used in your experiment."
+authors:
+  - family-names: Towell
+    given-names: Alexander Richard
+    email: lex@metafunctor.com
+    orcid: "https://orcid.org/0000-0001-6443-9897"
+repository-code: "https://github.com/beatarxiv/kenosis"
+abstract: >-
+  Kenosis measures the size of working Python libraries in bits using a
+  fixed code for syntax trees. Contributors submit shorter implementations
+  or counterexamples to entries that have passed the checks.
+keywords:
+  - minimum description length
+  - program compression
+  - software testing
+  - Python

@@ -1,0 +1,150 @@
+{
+  "library_id": "difflib_core",
+  "updated_at": "2026-12-31T02:49:22Z",
+  "heldout_commitment_sha256": "370f3518ef9f1b62dc261fbfe9985cdb9b78cbb30e1993f607f99dbbf5d29ecf",
+  "active_breaker_regressions": 0,
+  "baseline": {
+    "candidate": "gen0_stdlib",
+    "tree_sha256": "be38e2bbef8f78477fe767eed1147e6b642245a7a69f8318a2921f77e16255fc",
+    "total_mdl_bits_errnorm": 24666,
+    "per_module_bits_errnorm": {
+      "difflib_core.py": 24666
+    }
+  },
+  "current_best": {
+    "candidate": "gen1_compressed",
+    "tree_sha256": "9dfc5465c77aa1fa8fce3912c874ec315a0ba1923670fd214610f8ac6788aea4",
+    "erased_tree_sha256": "6c9c9f2c3c06eec5c84dc2f0ac9ce9e99f52eee17c4419996d3f313ab9844c11",
+    "verdict": "verified",
+    "agent": "libs-ip-diff",
+    "role": "compressor",
+    "parent": "gen0_stdlib",
+    "public_only": false,
+    "total_mdl_bits_errnorm": 22746,
+    "delta_vs_baseline_bits": -1920,
+    "delta_vs_baseline_pct": -7.78,
+    "per_module_bits_errnorm": {
+      "difflib_core.py": 22746
+    },
+    "speed_ratio": 1.021,
+    "peak_mem_ratio": 0.997,
+    "surviving_mutants": 2,
+    "mutation_kill_rate_pct": 91.67,
+    "mean_blast_radius": 66.27,
+    "broken_by_breaker": false,
+    "breaker_regressions": [],
+    "on_pareto_frontier": true,
+    "timestamp": "2026-12-31T02:49:22Z"
+  },
+  "pareto_frontier": [
+    {
+      "candidate": "gen1_compressed",
+      "tree_sha256": "9dfc5465c77aa1fa8fce3912c874ec315a0ba1923670fd214610f8ac6788aea4",
+      "erased_tree_sha256": "6c9c9f2c3c06eec5c84dc2f0ac9ce9e99f52eee17c4419996d3f313ab9844c11",
+      "verdict": "verified",
+      "agent": "libs-ip-diff",
+      "role": "compressor",
+      "parent": "gen0_stdlib",
+      "public_only": false,
+      "total_mdl_bits_errnorm": 22746,
+      "delta_vs_baseline_bits": -1920,
+      "delta_vs_baseline_pct": -7.78,
+      "per_module_bits_errnorm": {
+        "difflib_core.py": 22746
+      },
+      "speed_ratio": 1.021,
+      "peak_mem_ratio": 0.997,
+      "surviving_mutants": 2,
+      "mutation_kill_rate_pct": 91.67,
+      "mean_blast_radius": 66.27,
+      "broken_by_breaker": false,
+      "breaker_regressions": [],
+      "on_pareto_frontier": true,
+      "timestamp": "2026-12-31T02:49:22Z"
+    }
+  ],
+  "leaderboard": [
+    {
+      "candidate": "gen1_compressed",
+      "tree_sha256": "9dfc5465c77aa1fa8fce3912c874ec315a0ba1923670fd214610f8ac6788aea4",
+      "erased_tree_sha256": "6c9c9f2c3c06eec5c84dc2f0ac9ce9e99f52eee17c4419996d3f313ab9844c11",
+      "verdict": "verified",
+      "agent": "libs-ip-diff",
+      "role": "compressor",
+      "parent": "gen0_stdlib",
+      "public_only": false,
+      "total_mdl_bits_errnorm": 22746,
+      "delta_vs_baseline_bits": -1920,
+      "delta_vs_baseline_pct": -7.78,
+      "per_module_bits_errnorm": {
+        "difflib_core.py": 22746
+      },
+      "speed_ratio": 1.021,
+      "peak_mem_ratio": 0.997,
+      "surviving_mutants": 2,
+      "mutation_kill_rate_pct": 91.67,
+      "mean_blast_radius": 66.27,
+      "broken_by_breaker": false,
+      "breaker_regressions": [],
+      "on_pareto_frontier": true,
+      "timestamp": "2026-12-31T02:49:22Z"
+    },
+    {
+      "candidate": "gen0_stdlib",
+      "tree_sha256": "be38e2bbef8f78477fe767eed1147e6b642245a7a69f8318a2921f77e16255fc",
+      "erased_tree_sha256": "50097acce767a2b75614b2c5fc62236d44665400345a8cb33782759b16f59922",
+      "verdict": "verified",
+      "agent": "baseline",
+      "role": "baseline",
+      "parent": null,
+      "public_only": false,
+      "total_mdl_bits_errnorm": 24666,
+      "delta_vs_baseline_bits": 0,
+      "delta_vs_baseline_pct": 0.0,
+      "per_module_bits_errnorm": {
+        "difflib_core.py": 24666
+      },
+      "speed_ratio": 1.0275,
+      "peak_mem_ratio": 1.0,
+      "surviving_mutants": 4,
+      "mutation_kill_rate_pct": 83.33,
+      "mean_blast_radius": 70.55,
+      "broken_by_breaker": false,
+      "breaker_regressions": [],
+      "on_pareto_frontier": false,
+      "timestamp": "2026-12-31T02:45:30Z"
+    }
+  ],
+  "top_cross_module_redundancies": [],
+  "recent_events": [
+    {
+      "timestamp": "2026-12-31T02:45:30Z",
+      "kind": "score",
+      "candidate": "gen0_stdlib",
+      "tree_sha256": "be38e2bbef8f78477fe767eed1147e6b642245a7a69f8318a2921f77e16255fc",
+      "verdict": "verified",
+      "broken_candidates": null,
+      "agent": "baseline",
+      "role": "baseline",
+      "passed_all_gates": true,
+      "total_mdl_bits_errnorm": 24666,
+      "regression_id": null,
+      "note": "CPython 3.13 difflib core API baseline slice"
+    },
+    {
+      "timestamp": "2026-12-31T02:49:22Z",
+      "kind": "score",
+      "candidate": "gen1_compressed",
+      "tree_sha256": "9dfc5465c77aa1fa8fce3912c874ec315a0ba1923670fd214610f8ac6788aea4",
+      "verdict": "verified",
+      "broken_candidates": null,
+      "agent": "libs-ip-diff",
+      "role": "compressor",
+      "passed_all_gates": true,
+      "total_mdl_bits_errnorm": 22746,
+      "regression_id": null,
+      "note": "Unified ratio/junk-extension loops, _TAG_CHARS dispatch, and shared _dump generator"
+    }
+  ],
+  "schema": "kolmolib-status/2"
+}

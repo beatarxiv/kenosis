@@ -1,0 +1,79 @@
+# Set this up once by hand. Pushes skip deployment while Pages is disabled.
+#
+#   1. Under Settings > Pages, set the source to "GitHub Actions" and enter kenosis.beatarxiv.org
+#      as the custom domain. On a free plan, the repository has to be public first. GitHub ignores
+#      the site's CNAME file when a workflow publishes.
+#   2. Then, at the DNS provider, add a CNAME record that points kenosis.beatarxiv.org to
+#      beatarxiv.github.io. With the record in place first, someone else could claim the name.
+#
+# If main was pushed before step 1, start this workflow again from the Actions tab afterwards.
+
+name: Deploy GitHub Pages
+
+on:
+  push:
+    branches: ["main"]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: "pages"
+  cancel-in-progress: false
+
+jobs:
+  build:
+    if: github.event.repository.has_pages
+    name: Build and Verify Static Site
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+
+      - name: Set up Python 3.13
+        uses: actions/setup-python@v7
+        with:
+          python-version: "3.13"
+
+      - name: Install verification dependencies
+        run: |
+          python3 -m pip install --upgrade pip
+          python3 -m pip install pytest
+
+      - name: Configure GitHub Pages
+        id: pages
+        uses: actions/configure-pages@v6
+
+      - name: Build static site
+        env:
+          PAGES_BASE_URL: ${{ steps.pages.outputs.base_url }}
+        run: python3 scripts/build_site.py --base-url "$PAGES_BASE_URL"
+
+      - name: Verify public privacy and site integrity
+        run: python3 scripts/check_public.py --check-site
+
+      - name: Reproduce the published leaders with the download
+        run: python3 site/score.pyz replay
+
+      - name: Upload Pages artifact
+        uses: actions/upload-pages-artifact@v5
+        with:
+          path: site
+
+  deploy:
+    name: Deploy to GitHub Pages
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    runs-on: ubuntu-latest
+    needs: build
+    steps:
+      - name: Deploy to GitHub Pages
+        id: deployment
+        uses: actions/deploy-pages@v5
