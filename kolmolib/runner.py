@@ -61,6 +61,7 @@ from kolmolib.board import (
     UnsafeText,
     Verdict,
     append_history_and_rebuild,
+    compute_dir_commitment,
     compute_files_sha256,
     load_metadata,
     load_status,
@@ -1455,6 +1456,24 @@ def _grade_transfer(
 
 
 # ----------------------------------------- Score / Ablate / Transfer / Status / Pose
+class SuiteMismatch(ValueError):
+    """The local test files cannot support a grade for this version of the library."""
+
+
+def check_suite(root: pathlib.Path, meta: TargetMetadata) -> None:
+    """Bind private results to the files committed in metadata, including transfer tests."""
+    expected = meta.heldout_commitment_sha256
+    if not expected:  # A newly posed library can still be developing its tests.
+        return
+    suite = root / "heldout" / meta.library_id
+    try:
+        actual = compute_dir_commitment(suite)
+    except OSError as error:
+        raise SuiteMismatch(f"Cannot read the private suite for {meta.library_id}.") from error
+    if actual != expected:
+        raise SuiteMismatch(f"The private suite for {meta.library_id} does not match metadata.json.")
+
+
 def run_score(
     lib_id: str,
     candidate_dir: pathlib.Path | str,
@@ -1562,6 +1581,7 @@ def run_score(
     oracle_py_present = (root / "heldout" / lib_id / "oracle.py").is_file()
     effective_public_only = public_only or (not oracle_py_present)
     if not effective_public_only:
+        check_suite(root, meta)
         confinement.check_available()  # rather than find out after the public tests
 
     # 2. Gate BEFORE execution when static/structural audit fails!
@@ -1746,8 +1766,10 @@ def run_score(
     )
     rec_dict = rec.to_dict()
 
-    if record and not effective_public_only:
-        append_history_and_rebuild(lib_dir, rec_dict)
+    if not effective_public_only:
+        check_suite(root, meta)  # A suite may have been replaced during a long grade.
+        if record:
+            append_history_and_rebuild(lib_dir, rec_dict)
 
     return rec_dict, exit_code
 
@@ -1897,6 +1919,7 @@ def run_transfer(
         grade = {"skipped": True, "skipped_reason": "heldout_absent", "all_passed": False}
         verdict = Verdict.PREVIEW
     else:
+        check_suite(root, meta)
         with (
             materialize_erased_stage(erased_core) as stage_dir,
             materialize_erased_stage(erased_extensions) as ext_stage_dir,
@@ -1909,6 +1932,7 @@ def run_transfer(
                 timeout_s=max(meta.oracle_timeout_s, 60.0),
                 extension_path=ext_stage_dir if is_folder else ext_stage_dir / next(iter(erased_extensions)),
             )
+        check_suite(root, meta)
         grade = _strip_transfer_private_diagnostics(raw_grade)
         if grade.get("skipped"):
             verdict = Verdict.PREVIEW

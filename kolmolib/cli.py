@@ -26,7 +26,9 @@ from kolmolib.breaker import submit_counterexample
 from kolmolib.confinement import ConfinementError
 from kolmolib.runner import (
     EXIT_CANNOT_CONFINE,
+    SuiteMismatch,
     _run_grade_subprocess,
+    check_suite,
     erased_entry,
     find_repo_root,
     materialize_erased_stage,
@@ -185,6 +187,7 @@ def _cmd_break(args: argparse.Namespace) -> int:
     speed_checker = None
     if args.check_speed and (root / "heldout" / args.lib_id / "oracle.py").is_file():
         meta = load_metadata(lib_dir)
+        check_suite(root, meta)
 
         def _check_spd(cdir: pathlib.Path) -> dict:
             with materialize_erased_stage(erased_entry(cdir, meta)) as stage_dir:
@@ -195,6 +198,7 @@ def _cmd_break(args: argparse.Namespace) -> int:
                     mode="speed_mem",
                     timeout_s=meta.speed_timeout_s,
                 )
+                check_suite(root, meta)
                 return res
 
         speed_checker = _check_spd
@@ -538,6 +542,9 @@ def main(argv: Sequence[str] | None = None) -> int:
     except ConfinementError as error:
         print(f"cannot grade here: {error}", file=sys.stderr)
         return EXIT_CANNOT_CONFINE
+    except SuiteMismatch as error:
+        print(error, file=sys.stderr)
+        return 2
     except UnsafeText as error:
         print(f"refused: {error}", file=sys.stderr)
         return EXIT_UNSAFE_TEXT

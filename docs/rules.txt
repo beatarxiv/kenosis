@@ -165,16 +165,18 @@ numbers:
   between runs, even for identical code.
 
 `status.json` lists the current best, the frontier, and the repeated code
-found in the current best (`top_cross_module_redundancies`). The current
-best is the shortest of these entries. An entry is on the frontier when no
-other entry is at least as good on both numbers and better on one.
+found in the current best (`top_cross_module_redundancies`). The shortest
+eligible entry leads. Ties go to the lower recorded speed ratio, then to
+the first entry in order by name and source hash. An entry is on the
+frontier when no other entry is at least as good on both numbers and
+better on one.
 
 Full grading also runs a mutation test. It changes small pieces of the entry and
 counts how many private tests notice (`mutation_blast_radius`). The result
 can suggest gaps in the tests. Some mutations preserve behavior. This
-diagnostic has no effect on the ranking,
-because changing code that many functions share naturally breaks more
-tests. If the test cannot run, its status is `"inconclusive"`.
+diagnostic has no effect on the ranking. Changing code that many functions
+share naturally breaks more tests. If the test cannot run, its status is
+`"inconclusive"`.
 
 5. BREAKER TESTS
 
@@ -215,6 +217,10 @@ error or fixture error aborts the check and rolls back the new test.
   with the base branch's scorer and public tests. A static check or test
   failure rejects the entry. A pass gives a preview. The maintainer runs
   the full grading after review. CI also checks the test suite and site.
+  From a clean checkout of the trusted base with its private tests,
+  `python3.13 scripts/check_entry.py grade <base> <head>` grades the new
+  entries without checking out the pull request or updating the board.
+  This command accepts only new entries, even with maintainer labels.
 - To submit a Breaker test, add `libraries/<lib_id>/breakers/<file>.py`.
   A maintainer reviews the test and adds the `maintainer-change` label.
   Other project changes need that label too.

@@ -38,6 +38,8 @@ WHAT TO CHECK
 
 - Preserve int, float, Fraction and Decimal results. Check cancellation
   with large opposite values, subnormal floats, NaN and infinity.
+- The public fixture allows a relative tolerance of 1e-12 for
+  geometric_mean. Other functions get no rounding tolerance.
 - Give mean a one-pass generator. A second iteration may see no data.
 - With equally frequent values, mode returns the first one encountered.
   multimode keeps first-appearance order. Match the exception types on

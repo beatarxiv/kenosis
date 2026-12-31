@@ -3,6 +3,7 @@
 
     python3 scripts/check_entry.py guard <base> <head>
     python3 scripts/check_entry.py score <base> <head>
+    python3 scripts/check_entry.py grade <base> <head>
 
 Run it from a checkout of <base>. The submitted files are read out of Git and are never
 checked out, so the scorer, the tests and this script always come from <base>.
@@ -15,6 +16,10 @@ maintainer opens other files with a label, passed as a JSON list in PR_LABELS_JS
 
 No label opens held-out tests, experiments, review notes, site/ or local files.
 
+CI uses guard and score. After review, a maintainer can use grade in a trusted base
+checkout with the committed private suites. It accepts only new entries, ignores
+labels and leaves the board unchanged. No command records a result.
+
 Exit codes: 0 passed, 1 the entry was rejected, 2 the check itself could not run.
 """
 
@@ -24,12 +29,21 @@ import os
 import subprocess
 import sys
 import tempfile
-from enum import IntEnum
+from enum import Enum, IntEnum
 from pathlib import Path
 
-from pr_guard import Conflict, Entry, REPO_DEFAULT, allowed, parse_labels, review
-from kolmolib.board import CandidateRecord, Verdict
+from pr_guard import REPO_DEFAULT, Conflict, Entry, allowed, parse_labels, review
+
+from kolmolib.board import CandidateRecord, Verdict, load_metadata
+from kolmolib.confinement import ConfinementError
+from kolmolib.python313 import GRADING_VERSION
 from kolmolib.runner import MAX_SOURCE_BYTES, MAX_SOURCE_FILES, run_score
+
+
+class Command(Enum):
+    GUARD = "guard"
+    SCORE = "score"
+    GRADE = "grade"
 
 
 class Outcome(IntEnum):
@@ -42,8 +56,15 @@ def git(*args: str) -> bytes:
     return subprocess.run(["git", *args], cwd=REPO_DEFAULT, stdout=subprocess.PIPE, check=True).stdout
 
 
-def score_entry(entry: Entry, files: dict[str, str]) -> Outcome:
+def score_entry(entry: Entry, files: dict[str, str], command: Command) -> Outcome:
     label = f"{entry.library}/{entry.name}"
+    private = command is Command.GRADE
+    if private:
+        meta = load_metadata(REPO_DEFAULT / "libraries" / entry.library)
+        oracle_path = REPO_DEFAULT / "heldout" / entry.library / "oracle.py"
+        if not meta.heldout_commitment_sha256 or not oracle_path.is_file():
+            print(f"ERROR {label}: grading requires the committed private suite", file=sys.stderr)
+            return Outcome.ERROR
     if len(files) > MAX_SOURCE_FILES or sum(
         int(git("cat-file", "-s", blob)) for blob in files.values()
     ) > MAX_SOURCE_BYTES:
@@ -58,16 +79,20 @@ def score_entry(entry: Entry, files: dict[str, str]) -> Outcome:
             target.write_bytes(git("cat-file", "blob", blob))
         result, code = run_score(
             entry.library, entry_dir, repo_root=REPO_DEFAULT,
-            public_only=True, record=False, skip_mutation=True,
+            public_only=not private, record=False, skip_mutation=not private,
         )
 
     report = CandidateRecord.from_dict(result)
     tests = report.public_tests
+    if private and report.public_only:
+        print(f"ERROR {label}: private grading was unavailable", file=sys.stderr)
+        return Outcome.ERROR
     if report.smuggling_clean and tests.get("skipped_reason"):
         print(f"ERROR {label}: could not run the public tests")
         return Outcome.ERROR
     passed = (
-        code == 0 and report.verdict == Verdict.PREVIEW and report.smuggling_clean
+        code == 0 and report.verdict == (Verdict.VERIFIED if private else Verdict.PREVIEW)
+        and report.smuggling_clean
         and tests["all_passed"] and tests["passed"] > 0 and not tests.get("skipped")
     )
     outcome = Outcome.PASSED if passed else Outcome.REJECTED
@@ -77,33 +102,50 @@ def score_entry(entry: Entry, files: dict[str, str]) -> Outcome:
         f"({report.delta_vs_baseline_pct:+.2f}% against the baseline), "
         f"{tests['passed']} passed, {tests['failed']} failed, {tests['errors']} errors"
     )
-    if not passed:
+    if private:
+        oracle, bench = report.oracle_summary, report.speed_mem
+        print(
+            f"Private grade: {report.verdict}. {oracle['passed']}/{oracle['total']} private tests passed. "
+            f"Speed gate passed: {bench.get('pass_speed_gate', False)}. "
+            f"Memory gate passed: {bench.get('pass_mem_gate', False)}."
+        )
+        print(f"Board unchanged. Source SHA-256: {report.tree_sha256}")
+    elif not passed:
         print(f"Replay with python3 -m kolmolib score {entry.library} libraries/{entry.library}/archive/{entry.name} "
               "--public-only")
     return outcome
 
 
 def main(argv: list[str]) -> Outcome:
-    if len(argv) != 3 or argv[0] not in ("guard", "score"):
+    if len(argv) != 3:
         print(__doc__, file=sys.stderr)
         return Outcome.ERROR
-    command, base, head = argv
+    action, base, head = argv
     try:
+        command = Command(action)
         if git("rev-parse", "HEAD") != git("rev-parse", base) or git("diff", "--name-only", "HEAD", "--"):
             print("Run the check from a clean checkout of the base commit.", file=sys.stderr)
             return Outcome.ERROR
         reviewed = review(REPO_DEFAULT, base, head)
-        labels = parse_labels(os.environ.get("PR_LABELS_JSON") or "[]")
+        labels = frozenset() if command is Command.GRADE else parse_labels(os.environ.get("PR_LABELS_JSON") or "[]")
         if not allowed(reviewed, labels):
             return Outcome.REJECTED
-        if command == "guard":
+        if command is Command.GUARD:
             return Outcome.PASSED
-        return max((score_entry(entry, files) for entry, files in sorted(reviewed.entries.items())),
+        if command is Command.GRADE:
+            if not reviewed.entries:
+                print("No new entries to grade.", file=sys.stderr)
+                return Outcome.REJECTED
+            if sys.implementation.name != "cpython" or sys.version_info[:2] != GRADING_VERSION:
+                major, minor = GRADING_VERSION
+                print(f"Use CPython {major}.{minor} for private grading.", file=sys.stderr)
+                return Outcome.ERROR
+        return max((score_entry(entry, files, command) for entry, files in sorted(reviewed.entries.items())),
                    default=Outcome.PASSED)
     except Conflict:
         print("Resolve conflicts with the base branch before submitting.", file=sys.stderr)
         return Outcome.REJECTED
-    except (OSError, subprocess.CalledProcessError, ValueError) as exc:
+    except (ConfinementError, OSError, subprocess.CalledProcessError, ValueError) as exc:
         print(f"Entry check failed ({type(exc).__name__}).", file=sys.stderr)
         return Outcome.ERROR
 

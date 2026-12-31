@@ -55,7 +55,9 @@ WHAT TO CHECK
   methods are respected and that changing a copy leaves the original
   graph intact. Try negative weights and fractional depth limits.
 - Equal-cost paths can differ. Check the endpoints, edges and optimal
-  weight. A valid topological order respects every directed edge.
+  weight. The public fixture compares floating-point distances with
+  math.isclose using rel_tol=1e-9 and abs_tol=1e-12.
+- A valid topological order respects every directed edge.
   Compare components as sets of node sets.
 
 Allowed standard library imports are bisect, collections, copy, functools,

@@ -83,7 +83,7 @@ Entries are ranked by length and speed. An entry is on the frontier when no othe
 
 Full grading needs Linux 5.13 or later with Landlock, a sandbox built into the kernel. A public checkout without private tests can run previews without Landlock.
 
-Each library’s `metadata.json` gives the SHA-256 hash of its private test files. Only the maintainer has those files. If they are published later, anyone can check that they match the hash.
+Each library’s `metadata.json` gives the SHA-256 hash of its private test files. The grader checks that hash before and after a private run. If the files change, it stops without recording a grade. If the tests are published later, anyone can check that they match the hash.
 
 ## What do shorter programs leave out?
 

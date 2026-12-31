@@ -12,9 +12,15 @@ import types
 import pytest
 
 from kolmolib import confinement
-from kolmolib.board import Verdict, load_metadata, save_metadata
+from kolmolib.board import (
+    Verdict,
+    compute_dir_commitment,
+    load_history,
+    load_metadata,
+    save_metadata,
+)
 from kolmolib.breaker import submit_counterexample
-from kolmolib.runner import pose_library, run_score, run_transfer
+from kolmolib.runner import SuiteMismatch, pose_library, run_score, run_transfer
 
 ORACLE = """
 import json
@@ -172,6 +178,28 @@ def test_an_extension_cannot_take_all_the_memory(tmp_path: pathlib.Path) -> None
         extension.write_text(f"def double(x):\n    {first_line}\n    return 2 * x\n", encoding="utf-8")
         report, _ = run_transfer("toy", "gen0_baseline", extension, repo_root=tmp_path)
         assert report["verdict"] == verdict.value
+
+
+def test_a_stale_private_suite_cannot_supply_a_grade(tmp_path: pathlib.Path) -> None:
+    lib = pose_library("toy", title="Toy", layout="module", repo_root=tmp_path)
+    suite = tmp_path / "heldout" / "toy"
+    suite.mkdir(parents=True)
+    oracle = suite / "oracle.py"
+    oracle.write_text(TRANSFER_ORACLE, encoding="utf-8")
+    meta = dataclasses.replace(load_metadata(lib), heldout_commitment_sha256=compute_dir_commitment(suite))
+    save_metadata(lib, meta)
+    before = load_history(lib)
+    oracle.write_text(ORACLE, encoding="utf-8")
+    extension = tmp_path / "double.py"
+    extension.write_text("def double(x):\n    return 2 * x\n", encoding="utf-8")
+
+    with pytest.raises(SuiteMismatch):
+        run_score("toy", meta.baseline_candidate, repo_root=tmp_path)
+    with pytest.raises(SuiteMismatch):
+        run_transfer("toy", meta.baseline_candidate, extension, repo_root=tmp_path)
+    public, code = run_score("toy", meta.baseline_candidate, repo_root=tmp_path, public_only=True)
+    assert code == 0 and public["verdict"] == Verdict.PREVIEW
+    assert load_history(lib) == before
 
 
 def test_a_huge_file_is_refused_without_reading_it(tmp_path: pathlib.Path) -> None:

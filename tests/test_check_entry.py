@@ -68,6 +68,8 @@ def test_a_new_entry_passes_and_a_wrong_one_is_rejected(repo: Path, monkeypatch:
     assert good.returncode == 0, good.stdout + good.stderr
     scored = check(repo, "score", {NEW: GOOD})
     assert scored.returncode == 0, scored.stdout + scored.stderr
+    # A public clone can preview the same files, but cannot give them a private grade.
+    assert check(repo, "grade", {NEW: GOOD}).returncode == 2
 
     # A developer's filter leaves out the tests of mean, the only function BAD gets wrong.
     monkeypatch.setenv("PYTEST_ADDOPTS", "-k median")
@@ -92,6 +94,8 @@ def test_an_entry_cannot_bring_its_own_scorer_or_tests(repo: Path) -> None:
         f"{LIB}/tests_public/test_breaker_regressions.py": always_passes,
     }
     assert check(repo, "score", files, ["maintainer-change"]).returncode == 1
+    # The private grader never accepts changes to the grading code, even with a label.
+    assert check(repo, "grade", files, ["maintainer-change"]).returncode == 1
 
 
 def test_guard_rejects_a_symlink_and_score_refuses_partial_entries(repo: Path) -> None:
