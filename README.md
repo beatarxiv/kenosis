@@ -41,9 +41,11 @@ python3 -m kolmolib score statistics_core "$archive/my_entry" --public-only
 python3 -m kolmolib break statistics_core gen1_compressed test_case.py --preview
 ```
 
-A passing public check gives a **preview**. The maintainer also runs private tests and checks speed and memory before marking an entry **verified**. Every accepted counterexample becomes a public test for later entries.
+A passing public check gives a **preview**. The full grader also runs private tests and checks speed and memory before marking an entry **verified**. Every accepted counterexample becomes a public test for later entries.
 
-Submit a pull request with just the new entry or test. Include the starting entry, your change, a command to repeat it, the result and credits. CI uses the base branch’s scorer and tests for new entries. Leave the board and existing entries unchanged. For an extension or a new library, open an issue linking to your work in a fork.
+Submit a pull request with just the new entry or test. Include the starting entry, your change, a command to repeat it, the result and credits. CI scores new entries and checks proposed counterexamples against the base branch automatically. Leave the board and existing entries unchanged. For an extension or a new library, open an issue linking to your work in a fork.
+
+For a worked example, a [counterexample](https://github.com/beatarxiv/kenosis/pull/1) showed that adding an edge could incorrectly label a new node. The [repair](https://github.com/beatarxiv/kenosis/pull/2) fixed the bug and saved 41 bits.
 
 If you like working with data, [Seed42](https://seed42.beatarxiv.org/) asks what process produced a dataset. For a mathematical challenge, [OneBetter](https://onebetter.beatarxiv.org/) asks you to improve a published bound and give others a way to check it.
 
@@ -56,7 +58,7 @@ The baseline is the starting implementation. The reference defines the correct b
 | [Descriptive statistics](libraries/statistics_core/join.txt) | 19,114 | 15,397 | −19.45% | [gen1_compressed](libraries/statistics_core/archive/gen1_compressed) |
 | [Sequence matching and diffs](libraries/difflib_core/join.txt) | 24,666 | 22,746 | −7.78% | [gen1_compressed](libraries/difflib_core/archive/gen1_compressed) |
 | [IPv4 and IPv6 networks](libraries/ipaddress_core/join.txt) | 52,641 | 42,295 | −19.65% | [gen1_clean](libraries/ipaddress_core/archive/gen1_clean) |
-| [Graph algorithms](libraries/graphlib_nx/join.txt) | 54,227 | 31,880 | −41.21% | [gen2_curated](libraries/graphlib_nx/archive/gen2_curated) |
+| [Graph algorithms](libraries/graphlib_nx/join.txt) | 54,227 | 31,839 | −41.29% | [gen3_endpoints](libraries/graphlib_nx/archive/gen3_endpoints) |
 | [Six mini-languages](libraries/mini_dsl_family/join.txt) | 73,864 | 73,864 | 0.00% | [gen0_uncompressed](libraries/mini_dsl_family/archive/gen0_uncompressed) |
 
 The first three baselines come from CPython 3.13. We wrote the last two with repeated code left in. Compare each reduction with its own starting point. The [live board](https://kenosis.beatarxiv.org/#libraries) also reports time, peak memory and Breaker tests.

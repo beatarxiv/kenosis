@@ -80,3 +80,16 @@ def test_reg005_subgraph_none_raises_typeerror(pkg):
         g = cls([(0, 1)])
         with pytest.raises(TypeError):
             g.subgraph(None)
+
+# --- Breaker regression reg006 ---
+def test_reg006_only_explicit_nodes_get_labels(pkg):
+
+    class LabeledGraph(pkg.Graph):
+
+        def add_node(self, node, **attrs):
+            pkg.Graph.add_node(self, node, explicit=True, **attrs)
+    graph = LabeledGraph()
+    graph.add_node(0)
+    graph.add_edge(0, 1)
+    assert graph.get_node_data(0) == {'explicit': True}
+    assert graph.get_node_data(1) == {}

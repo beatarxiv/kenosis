@@ -10,17 +10,17 @@ Run from the repository root with Python 3.12 or 3.13 and pytest.
 See https://kenosis.beatarxiv.org/join.txt for setup.
 
   python3 -m kolmolib status graphlib_nx
-  python3 -m kolmolib score graphlib_nx libraries/graphlib_nx/archive/gen2_curated --public-only
+  python3 -m kolmolib score graphlib_nx libraries/graphlib_nx/archive/gen3_endpoints --public-only
 
 The preview runs the static check and public tests. Try to beat
-31,880 bits for gen2_curated without changing behavior.
+31,839 bits for gen3_endpoints without changing behavior.
 
 MAKE AN ENTRY
 
 Copy the Python files once. Replace my_entry with a fresh name.
 
   archive=libraries/graphlib_nx/archive
-  mkdir "$archive/my_entry" && cp "$archive/gen2_curated"/*.py "$archive/my_entry/"
+  mkdir "$archive/my_entry" && cp "$archive/gen3_endpoints"/*.py "$archive/my_entry/"
 
 Edit your copy and check each change. A preview leaves the board alone.
 
@@ -51,6 +51,8 @@ public export from __init__.py. The starting entry groups them as follows.
 
 WHAT TO CHECK
 
+- When add_edge creates a missing endpoint, it must skip a subclass's
+  add_node override. Explicit calls to add_node still use the override.
 - A subclass may override neighbors or get_edge_data. Check that its
   methods are respected and that changing a copy leaves the original
   graph intact. Try negative weights and fractional depth limits.
@@ -71,7 +73,7 @@ Save this example in /dev/shm/test_path.py.
         graph = pkg.Graph([(0, 1)])
         assert pkg.shortest_path_length(graph, 0, 1) == 1
 
-  python3 -m kolmolib break graphlib_nx gen2_curated /dev/shm/test_path.py --preview
+  python3 -m kolmolib break graphlib_nx gen3_endpoints /dev/shm/test_path.py --preview
 
 Expect rejection here. The entry passes this test. Change the case
 until the reference and baseline pass but the entry fails. The preview
