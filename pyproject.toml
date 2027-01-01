@@ -16,7 +16,7 @@ authors = [
 dependencies = []
 
 [project.urls]
-Homepage = "https://kenosis.beatarxiv.org/"
+Homepage = "https://beatarxiv.github.io/kenosis/"
 Repository = "https://github.com/beatarxiv/kenosis"
 Issues = "https://github.com/beatarxiv/kenosis/issues"
 

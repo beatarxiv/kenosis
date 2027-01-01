@@ -70,5 +70,8 @@ def test_failed_rebuild_keeps_the_last_good_site(tmp_path: Path) -> None:
     assert main([*args, "--cname", "café.example"]) != 0
     assert (site / "CNAME").read_text(encoding="ascii") == "example.org\n"
     assert (site / "index.html").is_file() and (site / "score.pyz").is_file()
-    assert main([*args, "--no-cname"]) == 0
+    # A project site must not retain a previous deployment's custom domain.
+    assert main([*args, "--base-url", "https://example.github.io/kenosis/"]) == 0
+    assert not (site / "CNAME").exists()
+    assert main([*args, "--base-url", "https://example.org/", "--no-cname"]) == 0
     assert not (site / "CNAME").exists()

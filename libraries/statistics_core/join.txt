@@ -7,7 +7,7 @@ for similar overlap in the averages. Keep result types exact.
 REPRODUCE THE SCORE
 
 Run from the repository root with Python 3.12 or 3.13 and pytest.
-See https://kenosis.beatarxiv.org/join.txt for setup.
+See https://beatarxiv.github.io/kenosis/join.txt for setup.
 
   python3 -m kolmolib status statistics_core
   python3 -m kolmolib score statistics_core libraries/statistics_core/archive/gen1_compressed --public-only
@@ -67,7 +67,7 @@ FULL GRADING
 The maintainer checks against CPython 3.13's statistics module. The time
 limit is 1.15 times the reference for each timed group and overall.
 Peak memory is limited to twice the reference. Caches cannot grow
-without bound. See https://kenosis.beatarxiv.org/rules.txt for details.
+without bound. See https://beatarxiv.github.io/kenosis/rules.txt for details.
 
 Submit only your new entry or counterexample. Include the command that
 reproduces your result and credit the work you used. Leave existing

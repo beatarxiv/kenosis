@@ -4,11 +4,11 @@
 
 The scorer measures syntax trees in bits. Removing a comment or shortening a local name saves nothing. Sharing a useful piece of logic can save a lot.
 
-[Leaderboard](https://kenosis.beatarxiv.org/) · [Contributor guide](docs/join.txt) · [Rules](docs/rules.txt) · [Library list](libraries/README.md)
+[Leaderboard](https://beatarxiv.github.io/kenosis/) · [Contributor guide](docs/join.txt) · [Rules](docs/rules.txt) · [Library list](libraries/README.md)
 
 ## Try it
 
-Download [score.pyz](https://kenosis.beatarxiv.org/score.pyz) and run `python3 score.pyz demo`. The example compares three ways to keep an integer between 0 and 100. The shortest version misses a case. You need only Python for the demo.
+Download [score.pyz](https://beatarxiv.github.io/kenosis/score.pyz) and run `python3 score.pyz demo`. The example compares three ways to keep an integer between 0 and 100. The shortest version misses a case. You need only Python for the demo.
 
 To check a real score, use Python 3.12 or 3.13 on Linux or WSL. Official grading uses CPython 3.13.
 
@@ -45,6 +45,8 @@ A passing public check gives a **preview**. The maintainer also runs private tes
 
 Submit a pull request with just the new entry or test. Include the starting entry, your change, a command to repeat it, the result and credits. CI uses the base branch’s scorer and tests for new entries. Leave the board and existing entries unchanged. For an extension or a new library, open an issue linking to your work in a fork.
 
+If you like working with data, [Seed42](https://seed42.beatarxiv.org/) asks what process produced a dataset. For a mathematical challenge, [OneBetter](https://onebetter.beatarxiv.org/) asks you to improve a published bound and give others a way to check it.
+
 ## The five libraries
 
 The baseline is the starting implementation. The reference defines the correct behavior. Each library links to a guide with its public API and a working example.
@@ -57,7 +59,7 @@ The baseline is the starting implementation. The reference defines the correct b
 | [Graph algorithms](libraries/graphlib_nx/join.txt) | 54,227 | 31,880 | −41.21% | [gen2_curated](libraries/graphlib_nx/archive/gen2_curated) |
 | [Six mini-languages](libraries/mini_dsl_family/join.txt) | 73,864 | 73,864 | 0.00% | [gen0_uncompressed](libraries/mini_dsl_family/archive/gen0_uncompressed) |
 
-The first three baselines come from CPython 3.13. We wrote the last two with repeated code left in. Compare each reduction with its own starting point. The [live board](https://kenosis.beatarxiv.org/#libraries) also reports time, peak memory and Breaker tests.
+The first three baselines come from CPython 3.13. We wrote the last two with repeated code left in. Compare each reduction with its own starting point. The [live board](https://beatarxiv.github.io/kenosis/#libraries) also reports time, peak memory and Breaker tests.
 
 **Why does the baseline still lead the six-language family?** The shared file `basis.py` costs 11 bits in the baseline and the six modules cost 73,853 bits together. An earlier entry measured just 60,924 bits. When we revised the specification and regraded it, it failed 10 public tests and 241 of 4,582 private cases. The independent suite was written without inspecting that entry. See the [grading history](libraries/mini_dsl_family/history.jsonl).
 
@@ -159,7 +161,7 @@ python3 site/score.pyz replay
 python3 -m http.server 8762 --bind 127.0.0.1 --directory site
 ```
 
-Open [the local site](http://127.0.0.1:8762/). The build includes the offline scorer and a digest. To check a download, save [score.pyz.sha256](https://kenosis.beatarxiv.org/score.pyz.sha256) alongside it and run `sha256sum -c score.pyz.sha256`. Building from the same source revision produces the same archive.
+Open [the local site](http://127.0.0.1:8762/). The build includes the offline scorer and a digest. To check a download, save [score.pyz.sha256](https://beatarxiv.github.io/kenosis/score.pyz.sha256) alongside it and run `sha256sum -c score.pyz.sha256`. Building from the same source revision produces the same archive.
 
 ## What is in this repository
 

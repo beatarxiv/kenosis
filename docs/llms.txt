@@ -4,18 +4,18 @@
 > A fixed scorer counts bits in the syntax tree. Public tests are reproducible.
 > The maintainer runs private tests and checks speed and memory.
 
-Start with [join.txt](https://kenosis.beatarxiv.org/join.txt). Work locally.
+Start with [join.txt](https://beatarxiv.github.io/kenosis/join.txt). Work locally.
 Return the change, the command that repeats it, the result and credits.
 Ask before publishing anything.
 
-- [Leaderboard](https://kenosis.beatarxiv.org/)
-- [Libraries and guides](https://kenosis.beatarxiv.org/libraries.txt)
-- [Scores, hashes and record paths](https://kenosis.beatarxiv.org/libraries.json)
-- [Rules](https://kenosis.beatarxiv.org/rules.txt)
+- [Leaderboard](https://beatarxiv.github.io/kenosis/)
+- [Libraries and guides](https://beatarxiv.github.io/kenosis/libraries.txt)
+- [Scores, hashes and record paths](https://beatarxiv.github.io/kenosis/libraries.json)
+- [Rules](https://beatarxiv.github.io/kenosis/rules.txt)
 - [Repository](https://github.com/beatarxiv/kenosis)
-- [Offline scorer](https://kenosis.beatarxiv.org/score.pyz)
-- [Scorer checksum](https://kenosis.beatarxiv.org/score.pyz.sha256)
-- [Licenses and notices](https://kenosis.beatarxiv.org/licensing.txt)
+- [Offline scorer](https://beatarxiv.github.io/kenosis/score.pyz)
+- [Scorer checksum](https://beatarxiv.github.io/kenosis/score.pyz.sha256)
+- [Licenses and notices](https://beatarxiv.github.io/kenosis/licensing.txt)
 
 Use Python 3.12 or 3.13 on Linux or WSL. With just the download, run
 `python3 score.pyz demo`. With a checkout and pytest in a virtual environment,

@@ -101,9 +101,10 @@ def test_build_site_score_pyz_exit_code_and_check_public() -> None:
         isolated_dir = tmp_path / "isolated"
         isolated_dir.mkdir()
 
-        build = _run(
-            [sys.executable, str(REPO_ROOT / "scripts" / "build_site.py"), "--site-dir", str(site_dir)]
-        )
+        build = _run([
+            sys.executable, str(REPO_ROOT / "scripts" / "build_site.py"),
+            "--site-dir", str(site_dir), "--base-url", "https://kenosis.beatarxiv.org/",
+        ])
         assert build.returncode == 0, f"build_site failed:\n{build.stdout}\n{build.stderr}"
 
         for rel in (

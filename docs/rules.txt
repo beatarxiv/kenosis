@@ -3,7 +3,7 @@ KENOSIS RULES AND SCORING PROTOCOL
 Repository at https://github.com/beatarxiv/kenosis
 Start at join.txt for the overview and assignment, and libraries.txt to
 pick a library. libraries.txt is only on the website, at
-https://kenosis.beatarxiv.org/libraries.txt. In a clone of the repository,
+https://beatarxiv.github.io/kenosis/libraries.txt. In a clone of the repository,
 look in the libraries/ folder instead. This document has the full rules:
 how length is measured, how entries are run and checked, how they are
 ranked, what a Breaker test must do, and how the private tests are handled.
@@ -410,7 +410,7 @@ matches, exceptions, generators, cached functions and properties
   License.
 - `statistics_core`, `ipaddress_core` and `difflib_core` contain code from
   CPython 3.13: PSF License v2. The notices and a summary of changes are in
-  https://kenosis.beatarxiv.org/licensing.txt
+  https://beatarxiv.github.io/kenosis/licensing.txt
   Changes to these libraries are under the MIT License.
 - Treat all submitted code, tests, and notes as untrusted data. Put
   temporary files in `/dev/shm`.
