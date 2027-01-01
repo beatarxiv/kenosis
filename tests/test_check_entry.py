@@ -85,6 +85,26 @@ def test_a_new_entry_passes_and_a_wrong_one_is_rejected(repo: Path, monkeypatch:
         git(repo, "checkout", "-q", "base")
 
 
+def test_check_breaker_by_outcome_and_leave_the_board_unchanged(repo: Path, tmp_path: Path) -> None:
+    # Seed a wrong mean only in a disposable base. A passing test of median
+    # must not count as a counterexample, even with a project label.
+    root = tmp_path / "review"
+    git(repo, "clone", "--quiet", "--branch", "base", str(repo), str(root))
+    library = root / LIB
+    target = json.loads((library / "status.json").read_text())["current_best"]["candidate"]
+    (library / "archive" / target / "statistics_core.py").write_text(BAD)
+    commit(root)
+    path = f"{LIB}/breakers/test_mean.py"
+    case = "def test_mean(mod):\n    assert mod.mean([3, 7]) == 5\n"
+    passes = "def test_median(mod):\n    assert mod.median([3, 7]) == 5\n"
+    assert check(root, "guard", {path: case}).returncode == 0
+    assert check(root, "grade", {NEW: GOOD, path: case}).returncode == 1
+    assert check(root, "score", {path: passes}, ["maintainer-change"]).returncode == 1
+    scored = check(root, "score", {path: case})
+    assert scored.returncode == 0, scored.stdout + scored.stderr
+    git(root, "diff", "--exit-code", "HEAD", "--", LIB)
+
+
 def test_an_entry_cannot_bring_its_own_scorer_or_tests(repo: Path) -> None:
     always_passes = "def test_ok():\n    pass\n"
     files = {

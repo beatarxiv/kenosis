@@ -85,7 +85,7 @@ jobs:
       - name: Install test dependencies
         run: python3 -m pip install pytest
 
-      - name: Score each entry against the base public tests
+      - name: Score entries and preview counterexamples against the base
         env:
           BASE_SHA: ${{ github.event.pull_request.base.sha }}
           HEAD_SHA: ${{ github.event.pull_request.head.sha }}

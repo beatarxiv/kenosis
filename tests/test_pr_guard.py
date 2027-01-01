@@ -22,7 +22,9 @@ class Edit(Enum):
 
 CHANGES: tuple[tuple[Who, Edit, str], ...] = (
     (Who.ANYONE, Edit.ADD, "libraries/graphs/archive/alice/core.py"),
-    (Who.MAINTAINER, Edit.ADD, "libraries/graphs/breakers/alice.py"),
+    (Who.ANYONE, Edit.ADD, "libraries/graphs/breakers/alice.py"),
+    (Who.ANYONE, Edit.ADD, "libraries/graphs/breakers/leader/test_tie.py"),
+    (Who.NOBODY, Edit.ADD, "libraries/graphs/breakers/conftest.py"),
     (Who.MAINTAINER, Edit.REWRITE, "heldout/README.md"),
     (Who.MAINTAINER, Edit.REWRITE, "kolmolib/scorer.py"),
     (Who.MAINTAINER, Edit.REWRITE, ".github/workflows/ci.yml"),

@@ -221,10 +221,15 @@ error or fixture error aborts the check and rolls back the new test.
   `python3.13 scripts/check_entry.py grade <base> <head>` grades the new
   entries without checking out the pull request or updating the board.
   This command accepts only new entries, even with maintainer labels.
-- To submit a Breaker test, add `libraries/<lib_id>/breakers/<file>.py`.
-  The CI guard requires the `maintainer-change` label for these tests and
-  other project changes. An agent with maintainer access can verify a
-  test with `break --preview` and apply the label.
+- Submit a new Breaker test in `libraries/<lib_id>/breakers/<file>.py`
+  to target the base branch's current leader. To pin the target, use
+  `libraries/<lib_id>/breakers/<candidate_id>/<file>.py`. The target
+  must be an active verified entry other than the baseline. Use ordinary
+  Python module names and leave out conftest.py and __init__.py.
+  CI previews each test separately against the base. It checks the case
+  without installing a regression or recording a result. No label is
+  needed for these additions. Changes to existing tests and other
+  project files require the `maintainer-change` label.
 - Leave `status.json` and `history.jsonl` to the maintainer's grader.
   Changes to those files need a separate `maintainer-board-update` label.
   Neither label allows private files.

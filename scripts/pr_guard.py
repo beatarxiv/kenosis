@@ -64,9 +64,18 @@ class Entry:
 
 
 @dataclass(frozen=True)
+class Counterexample:
+    library: PathSegment
+    target: PathSegment | None
+    filename: SourceFile
+    blob: str
+
+
+@dataclass(frozen=True)
 class Review:
     decisions: dict[str, Who]
     entries: dict[Entry, dict[str, str]]  # relative path to blob id
+    counterexamples: tuple[Counterexample, ...]
 
 
 def is_private(path: str) -> bool:
@@ -127,6 +136,7 @@ def review(repo: Path, base: str, head: str) -> Review:
     """
     decisions = {path: Who.NOBODY for path in _files(repo, head) if is_private(path)}
     entries: dict[Entry, dict[str, str]] = {}
+    counterexamples: list[Counterexample] = []
     libraries: set[str] = set()
     archived: set[tuple[str, str]] = set()
     for path in _files(repo, base):
@@ -149,6 +159,21 @@ def review(repo: Path, base: str, head: str) -> Review:
 
         decisions[path] = Who.MAINTAINER
         match parts:
+            case ("libraries", library, "breakers", *tail) if library in libraries and change.is_new:
+                # Only new, standalone proposals. Never let a label skip verification.
+                decisions[path] = Who.NOBODY
+                if change.mode != "100644" or len(tail) not in (1, 2):
+                    continue
+                try:
+                    filename = SourceFile(tail[-1])
+                    target = PathSegment(tail[0]) if len(tail) == 2 else None
+                    proposal = Counterexample(PathSegment(library), target, filename, change.blob)
+                except UnsafeText:
+                    continue
+                if filename in {"__init__.py", "conftest.py"}:
+                    continue
+                counterexamples.append(proposal)
+                decisions[path] = Who.ANYONE
             case ("libraries", library, "archive", name, *source) if library in libraries:
                 if (library, name.casefold()) in archived:
                     continue
@@ -165,7 +190,7 @@ def review(repo: Path, base: str, head: str) -> Review:
                     continue
                 entries.setdefault(entry, {})["/".join(source)] = change.blob
                 decisions[path] = Who.ANYONE
-    return Review(decisions, entries)
+    return Review(decisions, entries, tuple(counterexamples))
 
 
 def judge(repo: Path, base: str, head: str) -> dict[str, Who]:

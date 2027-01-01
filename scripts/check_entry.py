@@ -8,8 +8,9 @@
 Run it from a checkout of <base>. The submitted files are read out of Git and are never
 checked out, so the scorer, the tests and this script always come from <base>.
 
-An entry may only add Python files under libraries/<library>/archive/<new_entry>/. A
-maintainer opens other files with a label, passed as a JSON list in PR_LABELS_JSON:
+Contributors can add new archive entries and new Breaker tests. CI previews a test
+against the current leader or the entry named by its parent directory. A maintainer
+opens other files with a label, passed as a JSON list in PR_LABELS_JSON:
 
     maintainer-change        any file except board records and private files
     maintainer-board-update  libraries/*/status.json and libraries/*/history.jsonl
@@ -32,9 +33,10 @@ import tempfile
 from enum import Enum, IntEnum
 from pathlib import Path
 
-from pr_guard import REPO_DEFAULT, Conflict, Entry, allowed, parse_labels, review
+from pr_guard import REPO_DEFAULT, Conflict, Counterexample, Entry, allowed, parse_labels, review
 
-from kolmolib.board import CandidateRecord, Verdict, load_metadata
+from kolmolib.board import CandidateRecord, PathSegment, Verdict, load_metadata, load_status
+from kolmolib.breaker import MAX_TEST_FILE_BYTES, submit_counterexample
 from kolmolib.confinement import ConfinementError
 from kolmolib.python313 import GRADING_VERSION
 from kolmolib.runner import MAX_SOURCE_BYTES, MAX_SOURCE_FILES, run_score
@@ -116,6 +118,35 @@ def score_entry(entry: Entry, files: dict[str, str], command: Command) -> Outcom
     return outcome
 
 
+def preview_counterexample(proposal: Counterexample) -> Outcome:
+    """Check the proposed Git blob against the trusted base without recording it."""
+    library = REPO_DEFAULT / "libraries" / proposal.library
+    board = load_status(library)
+    if not board:
+        return Outcome.ERROR
+    target = proposal.target
+    if target is None:
+        if not board.current_best:
+            return Outcome.REJECTED
+        target = PathSegment(board.current_best["candidate"])
+    if target == load_metadata(library).baseline_candidate or not any(
+        row["candidate"] == target and not row.get("broken_by_breaker")
+        and row["verdict"] == Verdict.VERIFIED for row in board.leaderboard
+    ):
+        print(f"REJECTED {proposal.library}/{target}: choose an active entry other than the baseline")
+        return Outcome.REJECTED
+    if int(git("cat-file", "-s", proposal.blob)) > MAX_TEST_FILE_BYTES:
+        print(f"REJECTED {proposal.filename}: test exceeds the size limit")
+        return Outcome.REJECTED
+    with tempfile.TemporaryDirectory(prefix="kenosis_breaker_") as tmp:
+        test = Path(tmp) / proposal.filename
+        test.write_bytes(git("cat-file", "blob", proposal.blob))
+        report, code = submit_counterexample(library, target, test, preview=True)
+    outcome = Outcome.PASSED if code == 0 and report["would_accept"] else Outcome.REJECTED
+    print(f"{outcome.name} {proposal.library}/{target} with {proposal.filename}")
+    return outcome
+
+
 def main(argv: list[str]) -> Outcome:
     if len(argv) != 3:
         print(__doc__, file=sys.stderr)
@@ -133,6 +164,9 @@ def main(argv: list[str]) -> Outcome:
         if command is Command.GUARD:
             return Outcome.PASSED
         if command is Command.GRADE:
+            if reviewed.counterexamples:
+                print("Private grading accepts only new entries.", file=sys.stderr)
+                return Outcome.REJECTED
             if not reviewed.entries:
                 print("No new entries to grade.", file=sys.stderr)
                 return Outcome.REJECTED
@@ -140,8 +174,10 @@ def main(argv: list[str]) -> Outcome:
                 major, minor = GRADING_VERSION
                 print(f"Use CPython {major}.{minor} for private grading.", file=sys.stderr)
                 return Outcome.ERROR
-        return max((score_entry(entry, files, command) for entry, files in sorted(reviewed.entries.items())),
-                   default=Outcome.PASSED)
+        outcomes = [score_entry(entry, files, command) for entry, files in sorted(reviewed.entries.items())]
+        if command is Command.SCORE:
+            outcomes.extend(preview_counterexample(proposal) for proposal in reviewed.counterexamples)
+        return max(outcomes, default=Outcome.PASSED)
     except Conflict:
         print("Resolve conflicts with the base branch before submitting.", file=sys.stderr)
         return Outcome.REJECTED

@@ -13,7 +13,7 @@ libraries/<lib_id>/
 └── history.jsonl       # The log of graded entries and accepted Breaker tests
 ```
 
-A pull request with a Breaker test puts it in a `breakers/` folder next to these.
+A new test in `breakers/` targets the current leader. A test in `breakers/<candidate_id>/` targets a specific active entry. CI checks each proposed counterexample against the base branch without changing the leaderboard.
 
 ## The five libraries
 

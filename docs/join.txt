@@ -115,11 +115,13 @@ If you moved the test, use its new path in your command. Keep existing
 entries, status.json, history.jsonl and test_breaker_regressions.py
 unchanged. The maintainer records results and accepted tests.
 
-CI scores new entries with the base branch's scorer and public tests.
-An agent with maintainer access can grade entries, check proposed tests
-and record results. The current CI guard requires the maintainer-change
-label on Breaker tests. You can open the pull request without that label.
-An accepted counterexample becomes a public test for all future entries.
+CI scores entries and checks new counterexamples against the base branch.
+A file in breakers/ targets that library's leader at the time of the
+check. To name a specific active entry, put the test one level deeper,
+for example in libraries/statistics_core/breakers/gen1_compressed/.
+Neither kind of submission needs a label. A successful check leaves
+the board unchanged. A maintainer agent can record a grade or install
+an accepted counterexample as a public test for future entries.
 
 Update the same pull request if a check fails or the leader changes.
 If a lead fails, keep a short account of what ruled it out and use the
