@@ -13,6 +13,7 @@ import sys
 import tempfile
 import time
 import venv
+from collections.abc import Callable
 
 import pytest
 
@@ -239,12 +240,28 @@ def test_board_admission_empty_sibling_public_preview_and_tree_sha_identity() ->
         assert {"0" * 64, "a" * 64, "b" * 64}.issubset(shas)
 
 
-def test_benchmark_speed_mem_isolation_honest_uniqueness_and_multi_horizon_cache() -> None:
+@pytest.fixture
+def spend_us(monkeypatch: pytest.MonkeyPatch) -> Callable[[int], None]:
+    """Give the tiny test workloads known CPU costs. Allocations and cache retention stay real."""
+    elapsed_us = 0
+
+    def spend(microseconds: int) -> None:
+        nonlocal elapsed_us
+        elapsed_us += microseconds
+
+    monkeypatch.setattr(time, "process_time", lambda: elapsed_us / 1_000_000)
+    return spend
+
+
+def test_benchmark_speed_mem_isolation_honest_uniqueness_and_multi_horizon_cache(
+    spend_us: Callable[[int], None],
+) -> None:
     # 1. Shared mutable input isolation: candidate clearing list cannot corrupt ref comparison
     def mut_factory(seed: int) -> list[list[int]]:
         return [[2, 1] for _ in range(25)]
 
     def ref_sum_and_return(x: list[int]) -> list[int]:
+        spend_us(10)
         _ = sum(x)
         return x
 
@@ -278,11 +295,10 @@ def test_benchmark_speed_mem_isolation_honest_uniqueness_and_multi_horizon_cache
         return [seed]
 
     def ref_bytes(k: int) -> bytes:
+        spend_us(50)
         return bytes(1024)
 
-    @functools.lru_cache(maxsize=None)
-    def lru_cached_bytes(k: int) -> bytes:
-        return bytes(1024)
+    lru_cached_bytes = functools.lru_cache(maxsize=None)(ref_bytes)
 
     honest_res = benchmark_speed_mem(
         ref_bytes,
@@ -296,6 +312,7 @@ def test_benchmark_speed_mem_isolation_honest_uniqueness_and_multi_horizon_cache
         max_retained_bytes_per_key=32.0,
         mem_rounds=2,
     )
+    assert honest_res["speed_ratio"] == pytest.approx(1.0)
     assert honest_res["pass_mem_gate"] is True
     assert honest_res["pass_all_gates"] is True
 
@@ -317,19 +334,19 @@ def test_benchmark_speed_mem_isolation_honest_uniqueness_and_multi_horizon_cache
     assert {"cold", "warm", "steady"}.issubset(cheat_res["horizon_retained_bytes"].keys())
 
 
-def test_benchmark_per_function_slowdown_fails_speed_gate() -> None:
+def test_benchmark_per_function_slowdown_fails_speed_gate(spend_us: Callable[[int], None]) -> None:
     def factory(seed: int) -> list[int]:
         base = seed * 100
         return [base + i for i in range(40)]
 
     def fast_ref(x: int) -> int:
+        spend_us(100)
         return (x * 3 + 7) % 97
 
     def slow_cand(x: int) -> int:
-        acc = 0
-        for i in range(80):
-            acc += (x + i) % 13
-        return (x * 3 + 7) % 97 + (acc - acc)
+        # A 20% slowdown fails the 15% limit even though the two functions average 10%.
+        spend_us(20)
+        return fast_ref(x)
 
     res = benchmark_per_function_speed_mem(
         {
@@ -343,6 +360,7 @@ def test_benchmark_per_function_slowdown_fails_speed_gate() -> None:
         max_retained_bytes_per_round=65536,
         retry_on_borderline=False,
     )
+    assert res["speed_ratio"] == pytest.approx(1.2)
     assert res["pass_speed_gate"] is False
     assert res["pass_all_gates"] is False
     assert res["worst_speed_function"] == "slow_fn"
