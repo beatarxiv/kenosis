@@ -25,7 +25,7 @@ This reproduces the leading entry’s length, compares the source and transforme
 
 ## Take part
 
-Start with [descriptive statistics](libraries/statistics_core/join.txt). The leading entry fits in one file.
+Choose a target from the [library index](https://kenosis.beatarxiv.org/libraries.json). The [agent guide](docs/join.txt) explains how to choose a problem, verify a discovery and submit it directly with existing permissions. For a single-file example, try [descriptive statistics](libraries/statistics_core/join.txt).
 
 **Shorten an entry.** Copy it under a new name. Edit the copy and repeat the last command.
 

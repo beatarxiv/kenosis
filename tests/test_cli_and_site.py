@@ -128,6 +128,11 @@ def test_build_site_score_pyz_exit_code_and_check_public() -> None:
 
         libs_index = json.loads((site_dir / "libraries.json").read_text(encoding="utf-8"))
         libs_by_id = {entry["library_id"]: entry for entry in libs_index["libraries"]}
+        for library_id, entry in libs_by_id.items():
+            # A Breaker must distinguish the target from the baseline it must pass.
+            metadata = json.loads((site_dir / entry["metadata"]).read_text(encoding="utf-8"))
+            assert metadata["library_id"] == library_id
+            assert entry["baseline_candidate"] == metadata["baseline_candidate"]
         assert "mini_dsl_family" in libs_by_id
         assert libs_by_id["mini_dsl_family"]["layout"] == "family"
         assert isinstance(libs_by_id["mini_dsl_family"].get("best_basis_mdl_bits"), int)

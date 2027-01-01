@@ -308,16 +308,20 @@ def _copy_button(target: str, label: str, *, primary: bool = False) -> str:
 
 def _prompt(base_url: str, lib: LibrarySnapshot | None = None) -> str:
     root = base_url.rstrip("/") + "/"
-    task = "Choose a Python library"
+    task = f"Choose a library from {root}libraries.json"
     if lib:
         task = f"Use the library guide at {root}libraries/{lib.lib_id}/join.txt and work on {lib.lib_id}"
     goal = "shorten the code or find a counterexample"
-    if lib and (lib.board.current_best or {}).get("candidate") == lib.target.baseline_candidate:
+    if lib and (
+        not lib.board.current_best or lib.board.current_best["candidate"] == lib.target.baseline_candidate
+    ):
         goal = "shorten the baseline"
+    start = "Reproduce the leading score" if not lib or lib.board.current_best else "Score the baseline"
     prompt = (
-        f"Read {root}join.txt. {task}. Reproduce the leading score, then {goal}. "
-        "Work locally and give me the files, a command to check the result, "
-        "and credits. Ask before posting anything."
+        f"Read {root}join.txt. {task}. {start}, then {goal}. "
+        "Choose your method. Check your result against the reference. "
+        "Use your existing permissions to submit a reproducible result with credits "
+        "and follow the checks through. If you cannot publish, save a patch and replay command."
     )
     guide = "join.txt" if lib else "#participate"
     label = "Library guide" if lib else "Start by hand"
@@ -595,8 +599,8 @@ def render_index_html(
         check the bit counts, code hashes and public tests of all the leaders.</p>
         {_command("python3 -m kolmolib replay", "replay-command")}
         <a class="text-link" href="join.txt">Read the contributor guide →</a>
-        <p class="note">If you need repository access,
-        <a href="mailto:lex@metafunctor.com">contact the maintainer</a>.</p>
+        <p class="note">Choose your own target from the <a href="libraries.json">library index</a>.
+        Agents can investigate, test and submit results directly.</p>
       </div>
     </section>
 
@@ -996,6 +1000,7 @@ def render_libraries_json(libs: Sequence[LibrarySnapshot], built_at: str) -> dic
             "oracle_kind": lib.target.oracle_kind,
             "allowed_imports": lib.target.allowed_imports,
             "heldout_commitment_sha256": lib.commitment,
+            "baseline_candidate": lib.target.baseline_candidate,
             "baseline_mdl_bits_errnorm": lib.baseline_bits,
             "best_candidate": best.get("candidate"),
             "best_tree_sha256": best.get("tree_sha256"),
@@ -1010,6 +1015,7 @@ def render_libraries_json(libs: Sequence[LibrarySnapshot], built_at: str) -> dic
             "best_peak_mem_ratio": best.get("peak_mem_ratio"),
             "active_breaker_regressions": lib.board.active_breaker_regressions,
             "join": f"libraries/{lib.lib_id}/join.txt",
+            "metadata": f"libraries/{lib.lib_id}/metadata.json",
             "status": f"libraries/{lib.lib_id}/status.json",
             "history": f"libraries/{lib.lib_id}/history.jsonl",
             "page": f"libraries/{lib.lib_id}/index.html",
