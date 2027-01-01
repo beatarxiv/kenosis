@@ -1,22 +1,20 @@
 name: Guard
+run-name: Guard ${{ github.event.workflow_run.head_sha }}
 
-# pull_request_target takes this file from the base branch, so a pull request cannot switch
-# the guard off by editing it. This job only reads the PR's list of changed files. Never check
-# out or run the PR's code here.
+# Run the default branch's guard independently of the PR's own CI definition.
+# Use GitHub's metadata only. Never run submitted code or download CI artifacts.
 on:
-  pull_request_target:
-    branches: ["main"]
-    types: [opened, synchronize, reopened, labeled, unlabeled]
+  workflow_run:
+    workflows: ["CI"]
+    types: [in_progress]
 
 permissions:
   contents: read
-
-concurrency:
-  group: guard-${{ github.event.pull_request.number }}
-  cancel-in-progress: true
+  pull-requests: read
 
 jobs:
   entry-guard:
+    if: github.event.workflow_run.event == 'pull_request'
     name: Check Changed Files
     runs-on: ubuntu-latest
     timeout-minutes: 5
@@ -24,17 +22,30 @@ jobs:
       - name: Check out the trusted base
         uses: actions/checkout@v7
         with:
-          ref: ${{ github.event.pull_request.base.sha }}
+          ref: ${{ github.sha }}
           fetch-depth: 0
           persist-credentials: false
 
-      # Fetch only. Neither the token nor a PR checkout is needed for the check itself.
-      - name: Fetch and verify the submitted commit
+      # workflow_run.pull_requests can be empty for forks. Match the exact source
+      # repository and commit, then fetch only the PR ref from this repository.
+      - name: Resolve the pull request and verify the submitted commit
+        id: submission
         env:
           GH_TOKEN: ${{ github.token }}
-          PR_NUMBER: ${{ github.event.pull_request.number }}
-          HEAD_SHA: ${{ github.event.pull_request.head.sha }}
+          HEAD_OWNER: ${{ github.event.workflow_run.head_repository.owner.login }}
+          HEAD_REPO_ID: ${{ github.event.workflow_run.head_repository.id }}
+          HEAD_BRANCH: ${{ github.event.workflow_run.head_branch }}
+          HEAD_SHA: ${{ github.event.workflow_run.head_sha }}
+        shell: bash
         run: |
+          pr=$(gh api -X GET "repos/$GITHUB_REPOSITORY/pulls" -f state=open -f base=main \
+            -f "head=$HEAD_OWNER:$HEAD_BRANCH" |
+            jq -ce --arg sha "$HEAD_SHA" --argjson repo "$HEAD_REPO_ID" '
+              map(select(.head.sha == $sha and .head.repo.id == $repo))
+              | if length == 1 then .[0] else error("No unique open PR for this revision") end')
+          PR_NUMBER=$(jq -er '.number' <<<"$pr")
+          echo "Checking #$PR_NUMBER at $HEAD_SHA against $GITHUB_SHA"
+          echo "labels=$(jq -c '[.labels[].name]' <<<"$pr")" >> "$GITHUB_OUTPUT"
           git -c credential.helper='!gh auth git-credential' fetch --no-tags origin "refs/pull/${PR_NUMBER}/head"
           test "$(git rev-parse FETCH_HEAD)" = "$HEAD_SHA"
 
@@ -45,7 +56,6 @@ jobs:
 
       - name: Check which files merging it would change
         env:
-          BASE_SHA: ${{ github.event.pull_request.base.sha }}
-          HEAD_SHA: ${{ github.event.pull_request.head.sha }}
-          PR_LABELS_JSON: ${{ toJSON(github.event.pull_request.labels.*.name) }}
-        run: python3 scripts/check_entry.py guard "$BASE_SHA" "$HEAD_SHA"
+          HEAD_SHA: ${{ github.event.workflow_run.head_sha }}
+          PR_LABELS_JSON: ${{ steps.submission.outputs.labels }}
+        run: python3 scripts/check_entry.py guard "$GITHUB_SHA" "$HEAD_SHA"
