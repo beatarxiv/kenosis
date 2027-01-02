@@ -1,7 +1,7 @@
 {
   "library_id": "mini_dsl_family",
-  "updated_at": "2026-12-31T02:35:36Z",
-  "heldout_commitment_sha256": "0bd7192ea0412ce7b4ce4675a729b14c1ec8bd92444f2259d656fd9e106761d0",
+  "updated_at": "2027-01-02T02:37:01Z",
+  "heldout_commitment_sha256": "224f66d2f478d08924cf3f4a1302367e7622bb3c6be4868ddf66d8c975bbeb65",
   "active_breaker_regressions": 0,
   "baseline": {
     "candidate": "gen0_uncompressed",
@@ -49,7 +49,7 @@
       "csv_schema.py": 10766,
       "route_tmpl.py": 13925
     },
-    "speed_ratio": 1.024,
+    "speed_ratio": 1.0391,
     "peak_mem_ratio": 1.0,
     "surviving_mutants": 0,
     "mutation_kill_rate_pct": 100.0,
@@ -57,7 +57,7 @@
     "broken_by_breaker": false,
     "breaker_regressions": [],
     "on_pareto_frontier": true,
-    "timestamp": "2026-12-31T02:35:28Z",
+    "timestamp": "2027-01-02T02:37:01Z",
     "basis_mdl_bits": 11,
     "marginal_member_bits": 73853,
     "joint_package_mdl_bits": 71247,
@@ -92,7 +92,7 @@
         "csv_schema.py": 10766,
         "route_tmpl.py": 13925
       },
-      "speed_ratio": 1.024,
+      "speed_ratio": 1.0391,
       "peak_mem_ratio": 1.0,
       "surviving_mutants": 0,
       "mutation_kill_rate_pct": 100.0,
@@ -100,7 +100,7 @@
       "broken_by_breaker": false,
       "breaker_regressions": [],
       "on_pareto_frontier": true,
-      "timestamp": "2026-12-31T02:35:28Z",
+      "timestamp": "2027-01-02T02:37:01Z",
       "basis_mdl_bits": 11,
       "marginal_member_bits": 73853,
       "joint_package_mdl_bits": 71247,
@@ -136,7 +136,7 @@
         "csv_schema.py": 10766,
         "route_tmpl.py": 13925
       },
-      "speed_ratio": 1.024,
+      "speed_ratio": 1.0391,
       "peak_mem_ratio": 1.0,
       "surviving_mutants": 0,
       "mutation_kill_rate_pct": 100.0,
@@ -144,7 +144,7 @@
       "broken_by_breaker": false,
       "breaker_regressions": [],
       "on_pareto_frontier": true,
-      "timestamp": "2026-12-31T02:35:28Z",
+      "timestamp": "2027-01-02T02:37:01Z",
       "basis_mdl_bits": 11,
       "marginal_member_bits": 73853,
       "joint_package_mdl_bits": 71247,
@@ -185,7 +185,7 @@
       "kind": "score",
       "candidate": "gen0_uncompressed",
       "tree_sha256": "d30485ce727c9783a826dba92b1b7391656f9711883400b03e95659a02b76ca4",
-      "verdict": "verified",
+      "verdict": "stale",
       "broken_candidates": null,
       "agent": "basis-target-builder",
       "role": "baseline",
@@ -207,7 +207,21 @@
       "total_mdl_bits_errnorm": 60924,
       "regression_id": null,
       "note": "Factored shared basis.py + 6 thin member modules under two-part cross-library MDL"
+    },
+    {
+      "timestamp": "2027-01-02T02:37:01Z",
+      "kind": "score",
+      "candidate": "gen0_uncompressed",
+      "tree_sha256": "d30485ce727c9783a826dba92b1b7391656f9711883400b03e95659a02b76ca4",
+      "verdict": "verified",
+      "broken_candidates": null,
+      "agent": "basis-target-builder",
+      "role": "baseline",
+      "passed_all_gates": true,
+      "total_mdl_bits_errnorm": 73864,
+      "regression_id": null,
+      "note": "Revised six-language reference baseline with empty basis.py (regraded after package rename to kenosis)"
     }
   ],
-  "schema": "kolmolib-status/2"
+  "schema": "kenosis-status/2"
 }

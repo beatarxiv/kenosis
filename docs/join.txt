@@ -38,15 +38,15 @@ home directory, so it may miss packages installed with pip --user.
   python3 -m venv .venv
   . .venv/bin/activate
   python3 -m pip install pytest
-  python3 -m kolmolib status --json
+  python3 -m kenosis status --json
 
-The Python package is called kolmolib. Run it directly from the checkout.
+Run the kenosis package directly from the checkout.
 
 REPRODUCE A RESULT
 
 Substitute your library_id for statistics_core in this example.
 
-  python3 -m kolmolib replay statistics_core --json
+  python3 -m kenosis replay statistics_core --json
 
 This checks the current leader's length, source hash, transformed code
 hash and public tests. Omit statistics_core to replay every leader.
@@ -61,7 +61,7 @@ point in statistics_core. Use your chosen entry and keep its layout.
 
   archive=libraries/statistics_core/archive
   mkdir "$archive/my_entry" && cp "$archive/gen1_compressed"/*.py "$archive/my_entry/"
-  python3 -m kolmolib score statistics_core "$archive/my_entry" --public-only --json
+  python3 -m kenosis score statistics_core "$archive/my_entry" --public-only --json
 
 Edit your copy and repeat the last command. Compare total_mdl_bits_errnorm
 with the leader's score. Lower is better. For a family, try moving common
@@ -92,7 +92,7 @@ your checkout.
     def test_one_pass_mean(mod):
         assert mod.mean(iter([1, 2, 3])) == 2
 
-  python3 -m kolmolib break statistics_core gen1_compressed test_case.py --preview
+  python3 -m kenosis break statistics_core gen1_compressed test_case.py --preview
 
 Expect rejection here because the entry passes. Change the case and try
 again. Preview verifies the test and rechecks affected entries in a
@@ -133,7 +133,7 @@ MORE
 - For an offline example, download https://kenosis.beatarxiv.org/score.pyz
   and https://kenosis.beatarxiv.org/score.pyz.sha256. Verify the download
   with sha256sum -c score.pyz.sha256 and run python3 score.pyz demo.
-- Run python3 -m kolmolib --help for commands. Use ablate to estimate
+- Run python3 -m kenosis --help for commands. Use ablate to estimate
   the cost of removing a helper, transfer to measure an extension and
   pose to start a library. For extensions or proposed libraries, open an
   issue linking to the files in your fork. Include source and license

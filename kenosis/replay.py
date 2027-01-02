@@ -6,8 +6,8 @@ from dataclasses import dataclass
 from enum import StrEnum
 from pathlib import Path
 
-from kolmolib.board import CandidateRecord, PathSegment, Verdict, load_status
-from kolmolib.runner import find_repo_root, run_score
+from kenosis.board import CandidateRecord, PathSegment, Verdict, load_status
+from kenosis.runner import find_repo_root, run_score
 
 
 class Issue(StrEnum):

@@ -24,7 +24,7 @@ from collections import defaultdict
 from collections.abc import Callable, Mapping, Sequence
 from typing import Any
 
-from kolmolib import isolation
+from kenosis import isolation
 
 
 # ----------------------------------------- Structural Helpers & Metadata Thresholds
@@ -859,7 +859,7 @@ def run_mutation_blast_radius(
         if pathlib.Path("/dev/shm").is_dir()
         else pathlib.Path(tempfile.gettempdir())
     )
-    tmp_dir = pathlib.Path(tempfile.mkdtemp(prefix="kolmolib_mut_", dir=str(shm_base)))
+    tmp_dir = pathlib.Path(tempfile.mkdtemp(prefix="kenosis_mut_", dir=str(shm_base)))
     try:
         if is_single_file:
             target_root = tmp_dir / cand_path.name

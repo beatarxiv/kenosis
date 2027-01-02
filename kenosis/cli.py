@@ -1,4 +1,4 @@
-"""Command-line interface for `kolmolib` (`python3 -m kolmolib` and `score.pyz`).
+"""Command-line interface for `kenosis` (`python3 -m kenosis` and `score.pyz`).
 
 Subcommands:
   demo      Compare three versions of a function using the real scorer, without a checkout
@@ -21,10 +21,10 @@ import sys
 from collections.abc import Callable, Sequence
 from typing import TypeVar
 
-from kolmolib.board import OneLine, PathSegment, UnsafeText, load_metadata
-from kolmolib.breaker import submit_counterexample
-from kolmolib.confinement import ConfinementError
-from kolmolib.runner import (
+from kenosis.board import OneLine, PathSegment, UnsafeText, load_metadata
+from kenosis.breaker import submit_counterexample
+from kenosis.confinement import ConfinementError
+from kenosis.runner import (
     EXIT_CANNOT_CONFINE,
     SuiteMismatch,
     _run_grade_subprocess,
@@ -40,14 +40,14 @@ from kolmolib.runner import (
     run_status,
     run_transfer,
 )
-from kolmolib.scorer import verify_kraft_inequality
+from kenosis.scorer import verify_kraft_inequality
 
 EXIT_UNSAFE_TEXT = 2  # as argparse does for an argument it refuses
 
 
 def _cmd_demo(args: argparse.Namespace) -> int:
     from dataclasses import asdict
-    from kolmolib.demo import INPUTS, examples
+    from kenosis.demo import INPUTS, examples
 
     versions = examples()
     if args.json:
@@ -285,7 +285,7 @@ def _cmd_transfer(args: argparse.Namespace) -> int:
 
 def _cmd_replay(args: argparse.Namespace) -> int:
     from dataclasses import asdict
-    from kolmolib.replay import replay
+    from kenosis.replay import replay
 
     results = replay(args.lib_id, repo_root=args.root)
     success = bool(results) and all(not result.issues for result in results)
@@ -380,7 +380,7 @@ Next:
      may import (`allowed_imports`). Say what its license is (`license_notes`)
      and where the code came from (`provenance`).
   3. Write public tests in tests_public/test_{meta.library_id}_public.py, and run them:
-     python3 -m kolmolib score {meta.library_id} {baseline} --public-only
+     python3 -m kenosis score {meta.library_id} {baseline} --public-only
   4. Open an issue. The maintainer adds the private tests, their hash,
      status.json and history.jsonl.""")
     return 0
@@ -421,7 +421,7 @@ def _as(kind: Callable[[str], _Text]) -> Callable[[str], _Text]:
 def build_parser() -> argparse.ArgumentParser:
     invocation = pathlib.Path(sys.argv[0]).name
     parser = argparse.ArgumentParser(
-        prog="python3 -m kolmolib" if invocation == "__main__.py" else invocation,
+        prog="python3 -m kenosis" if invocation == "__main__.py" else invocation,
         description="Kenosis measures the length of Python libraries and checks their behavior.",
         epilog="Try demo with just Python. From a checkout, use replay to check the current leaders.",
     )

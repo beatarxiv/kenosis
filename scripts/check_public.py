@@ -5,12 +5,12 @@ Checks:
 1. Git: no private or generated file (see `is_private` in pr_guard.py) is tracked or staged.
 2. Held-out copies: when `heldout/` has suites, hashes every file, every >=10-line top-level
    function/class AST, verbatim file bodies, and 10-line normalized blocks in it, and FAILS if any
-   tracked, staged, public (`libraries/`, `docs/`, `kolmolib/`, `scripts/`), or `site/` file
+   tracked, staged, public (`libraries/`, `docs/`, `kenosis/`, `scripts/`), or `site/` file
    (including `score.pyz`) matches or embeds one of them.
 3. Local path leak check: scans tracked, staged, public (including
    `libraries/*/history.jsonl`), and `site/` files for `/home/<user>/` path leaks.
-4. No `heldout` imports or references in `libraries/`, `kolmolib/tests_public`, or `site/`.
-5. `kolmolib.scorer.verify_kraft_inequality()` passes exact `Fraction` checks.
+4. No `heldout` imports or references in `libraries/`, `kenosis/tests_public`, or `site/`.
+5. `kenosis.scorer.verify_kraft_inequality()` passes exact `Fraction` checks.
 6. Library files: `metadata.json`, `status.json`, `history.jsonl` and `join.txt` are valid. When
    `heldout/<id>` exists here, it matches the commitment in `metadata.json`.
 7. Results: `status.json` is what the package writes from `history.jsonl` and `metadata.json`, and
@@ -49,7 +49,7 @@ from urllib.parse import unquote, urlsplit
 from pr_guard import is_private
 
 if TYPE_CHECKING:
-    from kolmolib.board import BoardStatus, TargetMetadata
+    from kenosis.board import BoardStatus, TargetMetadata
 
 
 REPO_DEFAULT = Path(__file__).resolve().parent.parent
@@ -255,7 +255,7 @@ def _collect_public_and_git_files(
             add(p, rel)
 
     # 2. Public repository directories & top-level docs
-    for subdir in ("libraries", "docs", "kolmolib", "scripts", "harness"):
+    for subdir in ("libraries", "docs", "kenosis", "scripts", "harness"):
         for p in _iter_files(repo_root / subdir):
             rel = p.relative_to(repo_root).as_posix()
             if not is_private(rel):
@@ -532,7 +532,7 @@ def _check_python_file_no_heldout(path: Path, rel_label: str) -> list[Finding]:
 
 
 def check_no_heldout_leaks(repo_root: Path, site_dir: Path | None) -> list[Finding]:
-    """Verify zero heldout imports/references across libraries/, kolmolib/tests_public, and site/."""
+    """Verify zero heldout imports/references across libraries/, kenosis/tests_public, and site/."""
     findings: list[Finding] = []
 
     # 1. libraries/ (all files inside library directories; skip top-level libraries/README.md)
@@ -571,8 +571,8 @@ def check_no_heldout_leaks(repo_root: Path, site_dir: Path | None) -> list[Findi
                     Finding("privacy", rel, "Public library file references heldout path or oracle")
                 )
 
-    # 2. kolmolib/tests_public (if present)
-    pkg_pub_tests = repo_root / "kolmolib" / "tests_public"
+    # 2. kenosis/tests_public (if present)
+    pkg_pub_tests = repo_root / "kenosis" / "tests_public"
     for path in _iter_files(pkg_pub_tests):
         rel = path.relative_to(repo_root).as_posix()
         if path.suffix == ".py":
@@ -581,7 +581,7 @@ def check_no_heldout_leaks(repo_root: Path, site_dir: Path | None) -> list[Findi
             text = path.read_text(encoding="utf-8", errors="replace")
             if HELDOUT_WORD_RE.search(text):
                 findings.append(
-                    Finding("privacy", rel, "kolmolib/tests_public references 'heldout'")
+                    Finding("privacy", rel, "kenosis/tests_public references 'heldout'")
                 )
 
     # 3. site/ (when checking site)
@@ -622,21 +622,21 @@ def check_no_heldout_leaks(repo_root: Path, site_dir: Path | None) -> list[Findi
     return findings
 
 
-def _import_kolmolib_from(repo_root: Path) -> None:
-    """Make later `import kolmolib` statements load the copy that is being checked."""
+def _import_kenosis_from(repo_root: Path) -> None:
+    """Make later `import kenosis` statements load the copy that is being checked."""
     if str(repo_root) not in sys.path:
         sys.path.insert(0, str(repo_root))
 
 
 def check_kraft_inequality(repo_root: Path) -> list[Finding]:
-    """Import kolmolib.scorer and verify exact rational Fraction Kraft checks."""
+    """Import kenosis.scorer and verify exact rational Fraction Kraft checks."""
     findings: list[Finding] = []
-    _import_kolmolib_from(repo_root)
+    _import_kenosis_from(repo_root)
     try:
-        from kolmolib import scorer as scorer_mod
+        from kenosis import scorer as scorer_mod
     except Exception as exc:
         findings.append(
-            Finding("kraft", "kolmolib/scorer.py", f"Failed to import kolmolib.scorer: {exc}")
+            Finding("kraft", "kenosis/scorer.py", f"Failed to import kenosis.scorer: {exc}")
         )
         return findings
 
@@ -645,8 +645,8 @@ def check_kraft_inequality(repo_root: Path) -> list[Finding]:
         findings.append(
             Finding(
                 "kraft",
-                "kolmolib/scorer.py",
-                "Missing callable kolmolib.scorer.verify_kraft_inequality()",
+                "kenosis/scorer.py",
+                "Missing callable kenosis.scorer.verify_kraft_inequality()",
             )
         )
         return findings
@@ -655,7 +655,7 @@ def check_kraft_inequality(repo_root: Path) -> list[Finding]:
         res = verify_fn()
     except Exception as exc:
         findings.append(
-            Finding("kraft", "kolmolib/scorer.py", f"verify_kraft_inequality() raised: {exc}")
+            Finding("kraft", "kenosis/scorer.py", f"verify_kraft_inequality() raised: {exc}")
         )
         return findings
 
@@ -671,14 +671,14 @@ def check_kraft_inequality(repo_root: Path) -> list[Finding]:
 
     if not ok:
         findings.append(
-            Finding("kraft", "kolmolib/scorer.py", f"Kraft verification failed: {res!r}")
+            Finding("kraft", "kenosis/scorer.py", f"Kraft verification failed: {res!r}")
         )
     return findings
 
 
 def _load_commitment_fn(repo_root: Path):
-    _import_kolmolib_from(repo_root)
-    from kolmolib.board import compute_dir_commitment
+    _import_kenosis_from(repo_root)
+    from kenosis.board import compute_dir_commitment
 
     return compute_dir_commitment
 
@@ -706,7 +706,7 @@ def check_libraries(repo_root: Path) -> tuple[list[str], list[Finding]]:
         commitment_fn = _load_commitment_fn(repo_root)
     except Exception as exc:
         findings.append(
-            Finding("commitment", "kolmolib/board.py", f"Failed to import compute_dir_commitment: {exc}")
+            Finding("commitment", "kenosis/board.py", f"Failed to import compute_dir_commitment: {exc}")
         )
 
     for lib_dir in subdirs:
@@ -726,12 +726,12 @@ def check_libraries(repo_root: Path) -> tuple[list[str], list[Finding]]:
             findings.append(Finding("schema", f"{rel_dir}/metadata.json", "metadata.json must be a JSON object"))
             continue
 
-        if meta.get("schema") not in ("kolmolib-target/1", "kolmolib-target/2"):
+        if meta.get("schema") not in ("kenosis-target/1", "kenosis-target/2"):
             findings.append(
                 Finding(
                     "schema",
                     f"{rel_dir}/metadata.json",
-                    f"Expected schema 'kolmolib-target/1' or 'kolmolib-target/2', got {meta.get('schema')!r}",
+                    f"Expected schema 'kenosis-target/1' or 'kenosis-target/2', got {meta.get('schema')!r}",
                 )
             )
         lib_id = meta.get("library_id") or meta.get("id")
@@ -858,9 +858,9 @@ def check_libraries(repo_root: Path) -> tuple[list[str], list[Finding]]:
 
 
 def _measure(files: dict[str, str], meta: TargetMetadata) -> dict[str, Any]:
-    """Measure an entry as `kolmolib score` does, without running it. Keys are those of status.json."""
-    from kolmolib.board import compute_files_sha256
-    from kolmolib.scorer import prepare_source
+    """Measure an entry as `kenosis score` does, without running it. Keys are those of status.json."""
+    from kenosis.board import compute_files_sha256
+    from kenosis.scorer import prepare_source
 
     source = prepare_source(
         files, allowed_imports=set(meta.allowed_imports), public_api=set(meta.public_api) or None,
@@ -893,9 +893,9 @@ def _measure(files: dict[str, str], meta: TargetMetadata) -> dict[str, Any]:
 
 def _rebuild(lib_dir: Path) -> BoardStatus:
     """Return the board that the package writes from a library's metadata.json and history.jsonl."""
-    from kolmolib.board import rebuild_board_status
+    from kenosis.board import rebuild_board_status
 
-    with tempfile.TemporaryDirectory(prefix="kolmolib_board_") as tmp:
+    with tempfile.TemporaryDirectory(prefix="kenosis_board_") as tmp:
         for name in ("metadata.json", "history.jsonl"):
             shutil.copy2(lib_dir / name, tmp)
         return rebuild_board_status(Path(tmp))
@@ -907,12 +907,12 @@ def check_results(repo_root: Path, lib_ids: Sequence[str], *, measure: bool) -> 
     status.json must be what the package writes from history.jsonl and metadata.json. The archived
     files of each entry must have the recorded hash and, if `measure` is true, the recorded lengths.
     """
-    _import_kolmolib_from(repo_root)
+    _import_kenosis_from(repo_root)
     try:
-        from kolmolib.board import compute_files_sha256, count_breaker_regressions, load_metadata, load_status
-        from kolmolib.runner import collect_candidate_files
+        from kenosis.board import compute_files_sha256, count_breaker_regressions, load_metadata, load_status
+        from kenosis.runner import collect_candidate_files
     except Exception as exc:
-        return [Finding("result", "kolmolib/", f"Failed to import the package: {type(exc).__name__}: {exc}")]
+        return [Finding("result", "kenosis/", f"Failed to import the package: {type(exc).__name__}: {exc}")]
 
     findings: list[Finding] = []
 
@@ -1170,7 +1170,7 @@ def check_site(
             return findings
 
         tmp_base = Path("/dev/shm") if Path("/dev/shm").is_dir() else None
-        with tempfile.TemporaryDirectory(prefix="kolmolib_check_pyz_", dir=tmp_base) as tmp:
+        with tempfile.TemporaryDirectory(prefix="kenosis_check_pyz_", dir=tmp_base) as tmp:
             tmp_path = Path(tmp)
             proc = subprocess.run(
                 [sys.executable, str(pyz_path), "kraft"],
@@ -1223,13 +1223,13 @@ def run_checks(repo_root: Path, *, check_site_flag: bool, site_dir: Path | None)
 
 def parse_args(argv: Sequence[str] | None = None) -> argparse.Namespace:
     parser = argparse.ArgumentParser(
-        description="Verify kolmolib privacy, fingerprints, commitments, Kraft validity, schemas, and static site."
+        description="Verify kenosis privacy, fingerprints, commitments, Kraft validity, schemas, and static site."
     )
     parser.add_argument(
         "--repo-root",
         type=Path,
         default=REPO_DEFAULT,
-        help="Path to the kolmolib repository root (default: parent of scripts/).",
+        help="Path to the kenosis repository root (default: parent of scripts/).",
     )
     parser.add_argument(
         "--site-dir",

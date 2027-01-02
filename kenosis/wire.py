@@ -194,38 +194,38 @@ class _StandinType(type):
     """The class of a stand-in class. Calling one makes the object at the other end."""
 
     def __call__(cls, *args: Any, **kwargs: Any) -> Any:
-        return cls._kolmolib_end.call(cls, "__call__", args, kwargs)
+        return cls._kenosis_end.call(cls, "__call__", args, kwargs)
 
     def __getattr__(cls, name: str) -> Any:
-        if name.startswith("_kolmolib"):
+        if name.startswith("_kenosis"):
             raise AttributeError(name)
-        return cls._kolmolib_end.ask(Op.GET, cls, name)
+        return cls._kenosis_end.ask(Op.GET, cls, name)
 
     def __setattr__(cls, name: str, value: Any) -> None:
-        cls._kolmolib_end.ask(Op.SET, cls, name, value)
+        cls._kenosis_end.ask(Op.SET, cls, name, value)
 
     def __delattr__(cls, name: str) -> None:
-        cls._kolmolib_end.ask(Op.DELETE, cls, name)
+        cls._kenosis_end.ask(Op.DELETE, cls, name)
 
 
 class Standin:
     """Stands in for an object that stays at the other end."""
 
-    _kolmolib_lease: _Lease
+    _kenosis_lease: _Lease
 
     def __getattr__(self, name: str) -> Any:
-        if name.startswith("_kolmolib"):
+        if name.startswith("_kenosis"):
             raise AttributeError(name)
-        return self._kolmolib_lease.end.ask(Op.GET, self, name)
+        return self._kenosis_lease.end.ask(Op.GET, self, name)
 
     def __setattr__(self, name: str, value: Any) -> None:
         if name in _KEPT_ON_ERRORS and isinstance(self, BaseException):
             super().__setattr__(name, value)
         else:
-            self._kolmolib_lease.end.ask(Op.SET, self, name, value)
+            self._kenosis_lease.end.ask(Op.SET, self, name, value)
 
     def __delattr__(self, name: str) -> None:
-        self._kolmolib_lease.end.ask(Op.DELETE, self, name)
+        self._kenosis_lease.end.ask(Op.DELETE, self, name)
 
     def __reduce_ex__(self, protocol: Any) -> Any:
         raise TypeError("an object of the submission cannot be copied or pickled by the grader")
@@ -238,9 +238,9 @@ class _ModuleStandin(Standin, types.ModuleType):
 def whereabouts(value: Any) -> tuple[End, int] | None:
     """For a stand-in, the conversation it belongs to and its object's number there."""
     if isinstance(value, Standin):
-        return value._kolmolib_lease.end, value._kolmolib_lease.number
+        return value._kenosis_lease.end, value._kenosis_lease.number
     if type(value) is _StandinType:
-        return value._kolmolib_end, value._kolmolib_number  # type: ignore[attr-defined]
+        return value._kenosis_end, value._kenosis_number  # type: ignore[attr-defined]
     return None
 
 
@@ -248,7 +248,7 @@ def _pass_back(name: str) -> Callable[..., Any]:
     """A special method that runs at the other end."""
 
     def method(self: Any, *args: Any, **kwargs: Any) -> Any:
-        return self._kolmolib_lease.end.call(self, name, args, kwargs)
+        return self._kenosis_lease.end.call(self, name, args, kwargs)
 
     return method
 
@@ -257,8 +257,8 @@ def _compare(name: str) -> Callable[..., Any]:
     """`==` or `!=`, passed back only when both sides live at the other end."""
 
     def method(self: Any, other: Any) -> Any:
-        end = self._kolmolib_lease.end
-        if isinstance(other, Standin) and other._kolmolib_lease.end is end:
+        end = self._kenosis_lease.end
+        if isinstance(other, Standin) and other._kenosis_lease.end is end:
             return end.call(self, name, (other,))
         return NotImplemented
 
@@ -267,7 +267,7 @@ def _compare(name: str) -> Callable[..., Any]:
 
 def _attribute(name: str) -> property:
     """A name that a subclass of plain data redefines."""
-    return property(lambda self: self._kolmolib_lease.end.ask(Op.GET, self, name))
+    return property(lambda self: self._kenosis_lease.end.ask(Op.GET, self, name))
 
 
 # ----------------------------------------- One end of the conversation
@@ -600,7 +600,7 @@ class End:
         data = next((d for d in map(_plain_data_under, local) if d is not None), None)
         body: dict[str, Any] = {
             "__module__": module, "__qualname__": qualname,
-            "_kolmolib_end": self, "_kolmolib_number": number,
+            "_kenosis_end": self, "_kenosis_number": number,
         }
         for special in self._passed_back.intersection(names):
             if data is None or special in _PASSED_BACK_BY_DATA:
@@ -671,7 +671,7 @@ def _refuse_object(pairs: Any) -> Any:
 
 
 def _leased(standin: Any, lease: _Lease) -> Any:
-    standin.__dict__["_kolmolib_lease"] = lease
+    standin.__dict__["_kenosis_lease"] = lease
     return standin
 
 

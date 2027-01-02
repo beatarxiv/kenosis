@@ -35,11 +35,11 @@ from pathlib import Path
 
 from pr_guard import REPO_DEFAULT, Conflict, Counterexample, Entry, allowed, parse_labels, review
 
-from kolmolib.board import CandidateRecord, PathSegment, Verdict, load_metadata, load_status
-from kolmolib.breaker import MAX_TEST_FILE_BYTES, submit_counterexample
-from kolmolib.confinement import ConfinementError
-from kolmolib.python313 import GRADING_VERSION
-from kolmolib.runner import MAX_SOURCE_BYTES, MAX_SOURCE_FILES, run_score
+from kenosis.board import CandidateRecord, PathSegment, Verdict, load_metadata, load_status
+from kenosis.breaker import MAX_TEST_FILE_BYTES, submit_counterexample
+from kenosis.confinement import ConfinementError
+from kenosis.python313 import GRADING_VERSION
+from kenosis.runner import MAX_SOURCE_BYTES, MAX_SOURCE_FILES, run_score
 
 
 class Command(Enum):
@@ -73,7 +73,7 @@ def score_entry(entry: Entry, files: dict[str, str], command: Command) -> Outcom
         print(f"REJECTED {label}: entry exceeds the source limits")
         return Outcome.REJECTED
 
-    with tempfile.TemporaryDirectory(prefix="kolmolib_entry_") as tmp:
+    with tempfile.TemporaryDirectory(prefix="kenosis_entry_") as tmp:
         entry_dir = Path(tmp) / entry.name
         for name, blob in files.items():
             target = entry_dir / name
@@ -113,7 +113,7 @@ def score_entry(entry: Entry, files: dict[str, str], command: Command) -> Outcom
         )
         print(f"Board unchanged. Source SHA-256: {report.tree_sha256}")
     elif not passed:
-        print(f"Replay with python3 -m kolmolib score {entry.library} libraries/{entry.library}/archive/{entry.name} "
+        print(f"Replay with python3 -m kenosis score {entry.library} libraries/{entry.library}/archive/{entry.name} "
               "--public-only")
     return outcome
 

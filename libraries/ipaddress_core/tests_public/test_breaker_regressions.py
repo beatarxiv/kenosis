@@ -1,7 +1,7 @@
 """Breaker-submitted regression tests for ipaddress_core.
 
 Do not edit by hand; new verified counterexamples are appended automatically by
-`python3 -m kolmolib break ipaddress_core <candidate_id> <counterexample.py>`.
+`python3 -m kenosis break ipaddress_core <candidate_id> <counterexample.py>`.
 """
 
 from __future__ import annotations

@@ -1,6 +1,6 @@
 """Verified Breaker regression tests.
 
-Populated exclusively by `kolmolib break` after verifying that the reference
+Populated exclusively by `kenosis break` after verifying that the reference
 passes and a candidate fails. Do not edit manually.
 """
 

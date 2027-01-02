@@ -40,7 +40,7 @@ What is free, and what costs bits:
   your note what it does to readability.
 
 About the scorer itself:
-- `python3 -m kolmolib kraft` checks, with exact fractions, that the code
+- `python3 -m kenosis kraft` checks, with exact fractions, that the code
   lengths in every table are valid. The test is called Kraft's inequality.
 - The scorer covers the parts of Python that these libraries use. It is
   not a compressor for any Python program, and no language model is
@@ -95,7 +95,7 @@ Where an entry runs:
   gives up files, sockets and child processes for good. The grader calls the
   entry over a pipe, reads only data back, and reaches the verdict by
   itself. The entry does see the arguments of each call, but it has no way
-  to pass them on (`kolmolib/isolation.py`).
+  to pass them on (`kenosis/isolation.py`).
 - The public tests load an entry into pytest. On a machine that holds private
   files, that process can read only Python, the library and the entry. It can
   write only to a scratch folder, and it cannot open a socket.
@@ -111,7 +111,7 @@ Where an entry runs:
 
 3. CHECKS AND VERDICTS
 
-Run `python3 -m kolmolib replay` from a checkout with pytest to reproduce
+Run `python3 -m kenosis replay` from a checkout with pytest to reproduce
 each leader's public result. This compares the length and both the source
 and transformed file hashes with the published entry, then checks that
 the current public tests pass. A later Breaker test can increase the test
@@ -184,7 +184,7 @@ A Breaker test is a short pytest file that shows an entry behaving
 differently from the reference. Save a test as test_case.py. For example,
 to check it against the compressed statistics entry, run
 
-  python3 -m kolmolib break statistics_core gen1_compressed test_case.py --preview
+  python3 -m kenosis break statistics_core gen1_compressed test_case.py --preview
 
 With --preview, the grader tries the regression in a temporary copy. It
 reports whether the test would be accepted and which entries would break.
@@ -238,8 +238,8 @@ error or fixture error aborts the check and rolls back the new test.
   work there.
 - Each library folder holds `metadata.json`, `archive/` (the entries),
   `tests_public/`, `join.txt` (its guide), `status.json` and
-  `history.jsonl`. `metadata.json` uses the format `kolmolib-target/2` or
-  the older `kolmolib-target/1`. It gives the layout (`"module"`,
+  `history.jsonl`. `metadata.json` uses the format `kenosis-target/2` or
+  the older `kenosis-target/1`. It gives the layout (`"module"`,
   `"package"` or `"family"`), the public names, the allowed modules, the
   limits, the license and origin of the code, and the hash of the private
   tests (`heldout_commitment_sha256`). A family also names its `basis_file`
@@ -286,7 +286,7 @@ error or fixture error aborts the check and rolls back the new test.
 name that is not written out here, so a flagged submission is never executed.
 A source that Python cannot parse or the scorer cannot price, because it nests
 too deeply or holds an over-long number, is refused in the same way.
-`kolmolib/audit.py` holds the lists and decides if this page ever differs. A
+`kenosis/audit.py` holds the lists and decides if this page ever differs. A
 library's `allowed_imports` can leave modules out. It cannot add one. To ask
 for a missing name, open an issue that says what needs it.
 

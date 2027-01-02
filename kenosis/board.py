@@ -21,10 +21,10 @@ from dataclasses import asdict, dataclass, field
 from enum import Enum
 from typing import Any
 
-from kolmolib.audit import LISTED_NAMES
+from kenosis.audit import LISTED_NAMES
 
-TARGET_SCHEMA = "kolmolib-target/2"
-STATUS_SCHEMA = "kolmolib-status/2"
+TARGET_SCHEMA = "kenosis-target/2"
+STATUS_SCHEMA = "kenosis-status/2"
 
 _COMMITMENT_IGNORE_DIRS = frozenset({"__pycache__", ".pytest_cache", ".mypy_cache"})
 _COMMITMENT_IGNORE_SUFFIXES = (".pyc", ".pyo")
@@ -357,7 +357,7 @@ class TargetMetadata:
     required_files: tuple[str, ...] = ()
     allowed_imports: tuple[str, ...] = ()
     baseline_candidate: PathSegment = PathSegment("gen0_baseline")
-    public_test_env_var: str = "KOLMOLIB_CANDIDATE_DIR"
+    public_test_env_var: str = "KENOSIS_CANDIDATE_DIR"
     heldout_commitment_sha256: str = ""
     speed_max_ratio: float = 1.15
     peak_mem_max_ratio: float = 2.0
@@ -388,9 +388,9 @@ class TargetMetadata:
         # The audit refuses an unlisted module, but the process that runs an entry imports what is here.
         for module in self.allowed_imports:
             if module not in LISTED_NAMES or module == "pytest":
-                raise UnsafeText(f"allowed_imports has {module!r}, which `kolmolib/audit.py` does not list")
-        if not re.fullmatch(r"KOLMOLIB_[A-Z_]+", self.public_test_env_var):
-            raise UnsafeText("public_test_env_var must start with KOLMOLIB_")
+                raise UnsafeText(f"allowed_imports has {module!r}, which `kenosis/audit.py` does not list")
+        if not re.fullmatch(r"KENOSIS_[A-Z_]+", self.public_test_env_var):
+            raise UnsafeText("public_test_env_var must start with KENOSIS_")
 
     def to_dict(self) -> dict[str, Any]:
         d: dict[str, Any] = {
@@ -456,7 +456,7 @@ class TargetMetadata:
             required_files=tuple(data.get("required_files", ())),
             allowed_imports=tuple(data.get("allowed_imports", ())),
             baseline_candidate=data.get("baseline_candidate", "gen0_baseline"),
-            public_test_env_var=str(data.get("public_test_env_var", "KOLMOLIB_CANDIDATE_DIR")),
+            public_test_env_var=str(data.get("public_test_env_var", "KENOSIS_CANDIDATE_DIR")),
             heldout_commitment_sha256=str(data.get("heldout_commitment_sha256", "")),
             speed_max_ratio=float(data.get("speed_max_ratio", 1.15)),
             peak_mem_max_ratio=float(data.get("peak_mem_max_ratio", 2.0)),

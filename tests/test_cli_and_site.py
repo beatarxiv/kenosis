@@ -1,4 +1,4 @@
-"""Behavior tests for the kolmolib CLI, static site builder, offline score.pyz, and check_public."""
+"""Behavior tests for the kenosis CLI, static site builder, offline score.pyz, and check_public."""
 
 from __future__ import annotations
 
@@ -13,7 +13,7 @@ from pathlib import Path
 
 import pytest
 
-from kolmolib.board import compute_dir_commitment, load_history, rebuild_board_status
+from kenosis.board import compute_dir_commitment, load_history, rebuild_board_status
 
 
 REPO_ROOT = Path(__file__).resolve().parent.parent
@@ -43,7 +43,7 @@ def _baseline(lib_id: str) -> Path:
 
 def _copy_with_one_library(repo: Path, lib_id: str) -> Path:
     """Copy the package and one library into a new git repository, and return the library's folder."""
-    for rel in ("kolmolib", f"libraries/{lib_id}"):
+    for rel in ("kenosis", f"libraries/{lib_id}"):
         shutil.copytree(
             REPO_ROOT / rel, repo / rel, ignore=shutil.ignore_patterns("__pycache__", "*.pyc")
         )
@@ -58,10 +58,10 @@ def _edit_json(path: Path, edit: Callable[[dict], None]) -> None:
 
 
 def test_cli_kraft_and_status_json() -> None:
-    kraft = _run([sys.executable, "-m", "kolmolib", "kraft"])
+    kraft = _run([sys.executable, "-m", "kenosis", "kraft"])
     assert kraft.returncode == 0, f"kraft failed:\nstdout={kraft.stdout}\nstderr={kraft.stderr}"
 
-    status = _run([sys.executable, "-m", "kolmolib", "status", "--json"])
+    status = _run([sys.executable, "-m", "kenosis", "status", "--json"])
     assert status.returncode == 0, f"status --json failed:\nstdout={status.stdout}\nstderr={status.stderr}"
     payload = json.loads(status.stdout)
     assert isinstance(payload, dict) and isinstance(payload.get("libraries"), list)
@@ -95,7 +95,7 @@ def test_cli_kraft_and_status_json() -> None:
 
 
 def test_build_site_score_pyz_exit_code_and_check_public() -> None:
-    with tempfile.TemporaryDirectory(prefix="kolmolib_site_test_", dir=SHM_DIR) as tmp:
+    with tempfile.TemporaryDirectory(prefix="kenosis_site_test_", dir=SHM_DIR) as tmp:
         tmp_path = Path(tmp)
         site_dir = tmp_path / "site"
         isolated_dir = tmp_path / "isolated"
@@ -208,7 +208,7 @@ def test_build_site_score_pyz_exit_code_and_check_public() -> None:
             text=True,
         )
         p_cli_bad = subprocess.Popen(
-            [sys.executable, "-m", "kolmolib", *bad_args],
+            [sys.executable, "-m", "kenosis", *bad_args],
             cwd=REPO_ROOT,
             stdout=subprocess.PIPE,
             stderr=subprocess.PIPE,
@@ -266,7 +266,7 @@ def test_build_site_score_pyz_exit_code_and_check_public() -> None:
         assert isinstance(fam_data.get("member_conditional_bits"), dict)
         assert len(fam_data["member_conditional_bits"]) == 6
 
-        # 3. Failing candidate: score.pyz MUST exit non-zero with the same exit code as `python3 -m kolmolib`
+        # 3. Failing candidate: score.pyz MUST exit non-zero with the same exit code as `python3 -m kenosis`
         assert p_cli_bad.returncode != 0
         assert p_pyz_bad.returncode != 0
         assert p_pyz_bad.returncode == p_cli_bad.returncode
@@ -302,7 +302,7 @@ def test_a_library_cannot_name_the_folder_that_its_site_files_go_to(tmp_path: Pa
 
 
 def test_check_public_catches_staged_hidden_copy_demo_zip_and_history_home_path() -> None:
-    with tempfile.TemporaryDirectory(prefix="kolmolib_privacy_repo_", dir=SHM_DIR) as tmp:
+    with tempfile.TemporaryDirectory(prefix="kenosis_privacy_repo_", dir=SHM_DIR) as tmp:
         tmp_path = Path(tmp)
         tmp_repo = tmp_path / "repo"
         lib_dst = _copy_with_one_library(tmp_repo, "statistics_core")

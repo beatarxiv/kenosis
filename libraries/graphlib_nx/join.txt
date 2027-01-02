@@ -9,8 +9,8 @@ REPRODUCE THE SCORE
 Run from the repository root with Python 3.12 or 3.13 and pytest.
 See https://kenosis.beatarxiv.org/join.txt for setup.
 
-  python3 -m kolmolib status graphlib_nx
-  python3 -m kolmolib score graphlib_nx libraries/graphlib_nx/archive/gen3_endpoints --public-only
+  python3 -m kenosis status graphlib_nx
+  python3 -m kenosis score graphlib_nx libraries/graphlib_nx/archive/gen3_endpoints --public-only
 
 The preview runs the static check and public tests. Try to beat
 31,839 bits for gen3_endpoints without changing behavior.
@@ -24,7 +24,7 @@ Copy the Python files once. Replace my_entry with a fresh name.
 
 Edit your copy and check each change. A preview leaves the board alone.
 
-  python3 -m kolmolib score graphlib_nx "$archive/my_entry" --public-only
+  python3 -m kenosis score graphlib_nx "$archive/my_entry" --public-only
 
 PACKAGE AND PUBLIC API
 
@@ -73,7 +73,7 @@ Save this example in /dev/shm/test_path.py.
         graph = pkg.Graph([(0, 1)])
         assert pkg.shortest_path_length(graph, 0, 1) == 1
 
-  python3 -m kolmolib break graphlib_nx gen3_endpoints /dev/shm/test_path.py --preview
+  python3 -m kenosis break graphlib_nx gen3_endpoints /dev/shm/test_path.py --preview
 
 Expect rejection here. The entry passes this test. Change the case
 until the reference and baseline pass but the entry fails. The preview

@@ -25,9 +25,9 @@ from collections.abc import Callable, Collection, Iterator, Mapping
 from dataclasses import dataclass
 from typing import Any
 
-from kolmolib import isolation
-from kolmolib.audit import audit_smuggling, is_private_name
-from kolmolib.board import (
+from kenosis import isolation
+from kenosis.audit import audit_smuggling, is_private_name
+from kenosis.board import (
     BreakerRecord,
     OneLine,
     PathSegment,
@@ -39,7 +39,7 @@ from kolmolib.board import (
     rebuild_board_status,
     utc_now_iso,
 )
-from kolmolib.runner import (
+from kenosis.runner import (
     EntryRefused,
     collect_candidate_files,
     erased_entry,
@@ -54,7 +54,7 @@ MAX_TEST_FILE_BYTES = 8192
 BREAKER_HASH_SEEDS: tuple[int, ...] = (1, 42, 1337, 65537, 999999)
 
 _DEFAULT_REGRESSIONS_HEADER = (
-    '"""Permanent adversarial Breaker regression tests (auto-appended by `kolmolib break`)."""\n\n'
+    '"""Permanent adversarial Breaker regression tests (auto-appended by `kenosis break`)."""\n\n'
     "from __future__ import annotations\n\n"
     "import pytest\n"
 )
@@ -853,7 +853,7 @@ def _run_pytest_subprocess(
                 lib_dir=lib_dir,
                 meta=meta,
                 variables={} if hash_seed is None else {"PYTHONHASHSEED": str(hash_seed)},
-                plugin=("_kolmolib_breaker_result", _RESULT_PLUGIN),
+                plugin=("_kenosis_breaker_result", _RESULT_PLUGIN),
                 timeout_s=timeout_s,
             )
         if proc.returncode in (_Outcome.PASSED.value, _Outcome.FAILED.value):
@@ -869,7 +869,7 @@ def _run_pytest_subprocess(
 @contextlib.contextmanager
 def _scratch_tests(lib_dir: pathlib.Path, *, full_suite: bool) -> Iterator[pathlib.Path]:
     """Make a disposable fixture tree without changing the library used for isolation."""
-    with tempfile.TemporaryDirectory(prefix="kolmolib_brk_", dir=_shm_base()) as tmp:
+    with tempfile.TemporaryDirectory(prefix="kenosis_brk_", dir=_shm_base()) as tmp:
         source = lib_dir / "tests_public"
         tests = pathlib.Path(tmp) / lib_dir.name / "tests_public"
         if full_suite:

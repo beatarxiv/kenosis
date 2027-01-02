@@ -9,8 +9,8 @@ REPRODUCE THE SCORE
 Run from the repository root with Python 3.12 or 3.13 and pytest.
 See https://kenosis.beatarxiv.org/join.txt for setup.
 
-  python3 -m kolmolib status ipaddress_core
-  python3 -m kolmolib score ipaddress_core libraries/ipaddress_core/archive/gen1_clean --public-only
+  python3 -m kenosis status ipaddress_core
+  python3 -m kenosis score ipaddress_core libraries/ipaddress_core/archive/gen1_clean --public-only
 
 The preview runs the static check and public tests. Try to beat
 42,295 bits for gen1_clean without changing behavior.
@@ -24,7 +24,7 @@ Copy the Python files once. Replace my_entry with a fresh name.
 
 Edit your copy and check each change. A preview leaves the board alone.
 
-  python3 -m kolmolib score ipaddress_core "$archive/my_entry" --public-only
+  python3 -m kenosis score ipaddress_core "$archive/my_entry" --public-only
 
 PUBLIC API
 
@@ -55,7 +55,7 @@ Save this example in /dev/shm/test_scope.py.
         a = mod.IPv6Address("fe80::1%eth0")
         assert a != mod.IPv6Address("fe80::1%eth1")
 
-  python3 -m kolmolib break ipaddress_core gen1_clean /dev/shm/test_scope.py --preview
+  python3 -m kenosis break ipaddress_core gen1_clean /dev/shm/test_scope.py --preview
 
 Expect rejection here. The entry passes this test. Change the case
 until the reference and baseline pass but the entry fails. The preview

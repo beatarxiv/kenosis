@@ -23,7 +23,7 @@ def repo(tmp_path_factory: pytest.TempPathFactory) -> Path:
     root = tmp_path_factory.mktemp("entry_repo")
     # A maintainer checkout can have a local grading lock. A fresh clone never has one.
     ignore = shutil.ignore_patterns("__pycache__", "*.pyc", ".board.lock")
-    for part in ("kolmolib", "scripts", LIB):
+    for part in ("kenosis", "scripts", LIB):
         shutil.copytree(REPO_ROOT / part, root / part, ignore=ignore)
     (root / ".gitignore").write_text("__pycache__/\n.pytest_cache/\n", encoding="utf-8")
     git(root, "init", "-q", "-b", "base")
@@ -109,7 +109,7 @@ def test_an_entry_cannot_bring_its_own_scorer_or_tests(repo: Path) -> None:
     always_passes = "def test_ok():\n    pass\n"
     files = {
         NEW: BAD,
-        "kolmolib/cli.py": "raise SystemExit(0)\n",
+        "kenosis/cli.py": "raise SystemExit(0)\n",
         f"{LIB}/tests_public/test_statistics_public.py": always_passes,
         f"{LIB}/tests_public/test_breaker_regressions.py": always_passes,
     }
@@ -124,7 +124,7 @@ def test_guard_rejects_a_symlink_and_score_refuses_partial_entries(repo: Path) -
 
 
 def test_labels_open_maintainer_files_but_never_private_ones(repo: Path) -> None:
-    scorer = {"kolmolib/scorer.py": "# changed\n"}
+    scorer = {"kenosis/scorer.py": "# changed\n"}
     board = {f"{LIB}/status.json": "{}\n"}
     hidden = {"heldout/statistics_core/oracle.py": "# hidden\n"}
     assert check(repo, "guard", scorer, ["maintainer-board-update"]).returncode == 1

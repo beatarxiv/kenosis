@@ -1,6 +1,6 @@
 # Licensing
 
-Most of this repository is under the [MIT License](LICENSE). That covers the `kolmolib/` package, `scripts/`, `tests/`, the documentation, the `mini_dsl_family` and `graphlib_nx` libraries, and the public tests of every library.
+Most of this repository is under the [MIT License](LICENSE). That covers the `kenosis/` package, `scripts/`, `tests/`, the documentation, the `mini_dsl_family` and `graphlib_nx` libraries, and the public tests of every library.
 
 Three libraries contain code from the CPython 3.13 standard library, in their `archive/` folders. The extracts are under the PSF License Version 2. The shorter versions combine that code with new work under the MIT License, so both licenses apply to them. The full PSF license text is in [`LICENSES/CPython-3.13.txt`](LICENSES/CPython-3.13.txt), copied unchanged from CPython.
 

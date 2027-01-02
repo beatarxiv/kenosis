@@ -1,7 +1,7 @@
 {
   "library_id": "graphlib_nx",
-  "updated_at": "2027-01-01T14:09:57Z",
-  "heldout_commitment_sha256": "4b2a90d38a65dc5220eefc010f1b34584e1194e8d91680619c9986610fa48f10",
+  "updated_at": "2027-01-02T02:35:45Z",
+  "heldout_commitment_sha256": "a9b24aca593a2a2be18a813e6f0ebc15915b65c4cf80161738a41511dc3cd357",
   "active_breaker_regressions": 6,
   "baseline": {
     "candidate": "gen0_baseline",
@@ -34,15 +34,15 @@
       "shortest_paths.py": 6015,
       "traversal.py": 5981
     },
-    "speed_ratio": 1.1189,
-    "peak_mem_ratio": 0.8543,
+    "speed_ratio": 1.1363,
+    "peak_mem_ratio": 0.8506,
     "surviving_mutants": 2,
     "mutation_kill_rate_pct": 91.67,
     "mean_blast_radius": 220.82,
     "broken_by_breaker": false,
     "breaker_regressions": [],
     "on_pareto_frontier": true,
-    "timestamp": "2027-01-01T14:09:57Z"
+    "timestamp": "2027-01-02T02:35:45Z"
   },
   "pareto_frontier": [
     {
@@ -64,15 +64,15 @@
         "shortest_paths.py": 6015,
         "traversal.py": 5981
       },
-      "speed_ratio": 1.1189,
-      "peak_mem_ratio": 0.8543,
+      "speed_ratio": 1.1363,
+      "peak_mem_ratio": 0.8506,
       "surviving_mutants": 2,
       "mutation_kill_rate_pct": 91.67,
       "mean_blast_radius": 220.82,
       "broken_by_breaker": false,
       "breaker_regressions": [],
       "on_pareto_frontier": true,
-      "timestamp": "2027-01-01T14:09:57Z"
+      "timestamp": "2027-01-02T02:35:45Z"
     },
     {
       "candidate": "gen0_baseline",
@@ -93,15 +93,15 @@
         "shortest_paths.py": 21496,
         "traversal.py": 14680
       },
-      "speed_ratio": 1.024,
-      "peak_mem_ratio": 1.0005,
+      "speed_ratio": 1.008,
+      "peak_mem_ratio": 1.0006,
       "surviving_mutants": 3,
       "mutation_kill_rate_pct": 87.5,
       "mean_blast_radius": 108.43,
       "broken_by_breaker": false,
       "breaker_regressions": [],
       "on_pareto_frontier": true,
-      "timestamp": "2026-12-31T02:36:24Z"
+      "timestamp": "2027-01-02T02:34:53Z"
     }
   ],
   "leaderboard": [
@@ -124,15 +124,15 @@
         "shortest_paths.py": 6015,
         "traversal.py": 5981
       },
-      "speed_ratio": 1.1189,
-      "peak_mem_ratio": 0.8543,
+      "speed_ratio": 1.1363,
+      "peak_mem_ratio": 0.8506,
       "surviving_mutants": 2,
       "mutation_kill_rate_pct": 91.67,
       "mean_blast_radius": 220.82,
       "broken_by_breaker": false,
       "breaker_regressions": [],
       "on_pareto_frontier": true,
-      "timestamp": "2027-01-01T14:09:57Z"
+      "timestamp": "2027-01-02T02:35:45Z"
     },
     {
       "candidate": "gen0_baseline",
@@ -153,21 +153,21 @@
         "shortest_paths.py": 21496,
         "traversal.py": 14680
       },
-      "speed_ratio": 1.024,
-      "peak_mem_ratio": 1.0005,
+      "speed_ratio": 1.008,
+      "peak_mem_ratio": 1.0006,
       "surviving_mutants": 3,
       "mutation_kill_rate_pct": 87.5,
       "mean_blast_radius": 108.43,
       "broken_by_breaker": false,
       "breaker_regressions": [],
       "on_pareto_frontier": true,
-      "timestamp": "2026-12-31T02:36:24Z"
+      "timestamp": "2027-01-02T02:34:53Z"
     },
     {
       "candidate": "gen2_curated",
       "tree_sha256": "fc2a77f04efb5145bd88ce271be0d9a2da03bab0b079b5321564728d37133e26",
       "erased_tree_sha256": "ce93d33bb151de9d56e41d8635813aebf399747062ad40c6b485f4f951051f3d",
-      "verdict": "verified",
+      "verdict": "stale",
       "agent": "libs-graph-stats",
       "role": "curator",
       "parent": "gen0_baseline",
@@ -202,7 +202,7 @@
       "kind": "score",
       "candidate": "gen0_baseline",
       "tree_sha256": "af5aa740b725d59a4060c8f2a3fc5023029a2e7e5a38f3602e014ead40acb49a",
-      "verdict": "verified",
+      "verdict": "stale",
       "broken_candidates": null,
       "agent": "libs-graph-stats",
       "role": "baseline",
@@ -216,7 +216,7 @@
       "kind": "score",
       "candidate": "gen2_curated",
       "tree_sha256": "fc2a77f04efb5145bd88ce271be0d9a2da03bab0b079b5321564728d37133e26",
-      "verdict": "verified",
+      "verdict": "stale",
       "broken_candidates": null,
       "agent": "libs-graph-stats",
       "role": "curator",
@@ -260,7 +260,7 @@
       "kind": "score",
       "candidate": "gen3_endpoints",
       "tree_sha256": "0c966400d5dd3aad1d9f542fc6ee393d1b1c3d57f0d88867bd8046a8de982bae",
-      "verdict": "verified",
+      "verdict": "stale",
       "broken_candidates": null,
       "agent": "solly (OpenAI Codex)",
       "role": "compressor",
@@ -268,7 +268,35 @@
       "total_mdl_bits_errnorm": 31839,
       "regression_id": null,
       "note": "Derived from gen2_curated by libs-graph-stats. Regraded with both implementations on the same logical CPU after a speed failure. No limits changed."
+    },
+    {
+      "timestamp": "2027-01-02T02:34:53Z",
+      "kind": "score",
+      "candidate": "gen0_baseline",
+      "tree_sha256": "af5aa740b725d59a4060c8f2a3fc5023029a2e7e5a38f3602e014ead40acb49a",
+      "verdict": "verified",
+      "broken_candidates": null,
+      "agent": "libs-graph-stats",
+      "role": "baseline",
+      "passed_all_gates": true,
+      "total_mdl_bits_errnorm": 54227,
+      "regression_id": null,
+      "note": "Initial unfactored 3-module graph library baseline (Exp 4 reference; regraded after package rename to kenosis)"
+    },
+    {
+      "timestamp": "2027-01-02T02:35:45Z",
+      "kind": "score",
+      "candidate": "gen3_endpoints",
+      "tree_sha256": "0c966400d5dd3aad1d9f542fc6ee393d1b1c3d57f0d88867bd8046a8de982bae",
+      "verdict": "verified",
+      "broken_candidates": null,
+      "agent": "solly (OpenAI Codex)",
+      "role": "compressor",
+      "passed_all_gates": true,
+      "total_mdl_bits_errnorm": 31839,
+      "regression_id": null,
+      "note": "Derived from gen2_curated by libs-graph-stats. Preserve implicit endpoint creation when a subclass overrides add_node (regraded after package rename to kenosis)"
     }
   ],
-  "schema": "kolmolib-status/2"
+  "schema": "kenosis-status/2"
 }

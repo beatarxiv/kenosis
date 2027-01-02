@@ -1,7 +1,7 @@
 {
   "library_id": "ipaddress_core",
-  "updated_at": "2026-12-31T02:41:57Z",
-  "heldout_commitment_sha256": "1025658a322c266fcef50dfe21943fd63abe1d33408cf3dc6aeaaca6f9d2de71",
+  "updated_at": "2027-01-02T02:36:30Z",
+  "heldout_commitment_sha256": "6da3eb8fb89b4d5fc153aef2d7dc372a068befba775e39fefae06118e17ad92a",
   "active_breaker_regressions": 1,
   "baseline": {
     "candidate": "gen0_stdlib",
@@ -26,7 +26,7 @@
     "per_module_bits_errnorm": {
       "ipaddress_core.py": 42295
     },
-    "speed_ratio": 1.0715,
+    "speed_ratio": 1.0775,
     "peak_mem_ratio": 1.0419,
     "surviving_mutants": 1,
     "mutation_kill_rate_pct": 95.83,
@@ -34,7 +34,7 @@
     "broken_by_breaker": false,
     "breaker_regressions": [],
     "on_pareto_frontier": true,
-    "timestamp": "2026-12-31T02:41:57Z"
+    "timestamp": "2027-01-02T02:36:30Z"
   },
   "pareto_frontier": [
     {
@@ -52,7 +52,7 @@
       "per_module_bits_errnorm": {
         "ipaddress_core.py": 42295
       },
-      "speed_ratio": 1.0715,
+      "speed_ratio": 1.0775,
       "peak_mem_ratio": 1.0419,
       "surviving_mutants": 1,
       "mutation_kill_rate_pct": 95.83,
@@ -60,7 +60,7 @@
       "broken_by_breaker": false,
       "breaker_regressions": [],
       "on_pareto_frontier": true,
-      "timestamp": "2026-12-31T02:41:57Z"
+      "timestamp": "2027-01-02T02:36:30Z"
     },
     {
       "candidate": "gen0_stdlib",
@@ -77,15 +77,15 @@
       "per_module_bits_errnorm": {
         "ipaddress_core.py": 52641
       },
-      "speed_ratio": 0.9973,
-      "peak_mem_ratio": 1.0011,
+      "speed_ratio": 1.0255,
+      "peak_mem_ratio": 1.0004,
       "surviving_mutants": 3,
       "mutation_kill_rate_pct": 87.5,
       "mean_blast_radius": 191,
       "broken_by_breaker": false,
       "breaker_regressions": [],
       "on_pareto_frontier": true,
-      "timestamp": "2026-12-31T02:41:24Z"
+      "timestamp": "2027-01-02T02:36:08Z"
     }
   ],
   "leaderboard": [
@@ -104,7 +104,7 @@
       "per_module_bits_errnorm": {
         "ipaddress_core.py": 42295
       },
-      "speed_ratio": 1.0715,
+      "speed_ratio": 1.0775,
       "peak_mem_ratio": 1.0419,
       "surviving_mutants": 1,
       "mutation_kill_rate_pct": 95.83,
@@ -112,7 +112,7 @@
       "broken_by_breaker": false,
       "breaker_regressions": [],
       "on_pareto_frontier": true,
-      "timestamp": "2026-12-31T02:41:57Z"
+      "timestamp": "2027-01-02T02:36:30Z"
     },
     {
       "candidate": "gen0_stdlib",
@@ -129,15 +129,15 @@
       "per_module_bits_errnorm": {
         "ipaddress_core.py": 52641
       },
-      "speed_ratio": 0.9973,
-      "peak_mem_ratio": 1.0011,
+      "speed_ratio": 1.0255,
+      "peak_mem_ratio": 1.0004,
       "surviving_mutants": 3,
       "mutation_kill_rate_pct": 87.5,
       "mean_blast_radius": 191,
       "broken_by_breaker": false,
       "breaker_regressions": [],
       "on_pareto_frontier": true,
-      "timestamp": "2026-12-31T02:41:24Z"
+      "timestamp": "2027-01-02T02:36:08Z"
     }
   ],
   "top_cross_module_redundancies": [
@@ -211,7 +211,7 @@
       "kind": "score",
       "candidate": "gen0_stdlib",
       "tree_sha256": "b1c5cacacfefd0d802a7d41cd4df1c4e3809ecddf441996d3cf6532fee61a656",
-      "verdict": "verified",
+      "verdict": "stale",
       "broken_candidates": null,
       "agent": "baseline",
       "role": "baseline",
@@ -225,7 +225,7 @@
       "kind": "score",
       "candidate": "gen1_clean",
       "tree_sha256": "19e16d53b5f96ec32bf3e00f82a7efe46327e2bd0d566378cd2b7b6b24245771",
-      "verdict": "verified",
+      "verdict": "stale",
       "broken_candidates": null,
       "agent": "libs-ip-diff",
       "role": "compressor",
@@ -233,7 +233,35 @@
       "total_mdl_bits_errnorm": 42295,
       "regression_id": null,
       "note": "Cross-version IPv4/IPv6 unification, typed flag delegation, compact IANA tables, and CPython 3.13 scoped IPv6Network parity"
+    },
+    {
+      "timestamp": "2027-01-02T02:36:08Z",
+      "kind": "score",
+      "candidate": "gen0_stdlib",
+      "tree_sha256": "b1c5cacacfefd0d802a7d41cd4df1c4e3809ecddf441996d3cf6532fee61a656",
+      "verdict": "verified",
+      "broken_candidates": null,
+      "agent": "baseline",
+      "role": "baseline",
+      "passed_all_gates": true,
+      "total_mdl_bits_errnorm": 52641,
+      "regression_id": null,
+      "note": "CPython 3.13 ipaddress core API baseline slice (regraded after package rename to kenosis)"
+    },
+    {
+      "timestamp": "2027-01-02T02:36:30Z",
+      "kind": "score",
+      "candidate": "gen1_clean",
+      "tree_sha256": "19e16d53b5f96ec32bf3e00f82a7efe46327e2bd0d566378cd2b7b6b24245771",
+      "verdict": "verified",
+      "broken_candidates": null,
+      "agent": "libs-ip-diff",
+      "role": "compressor",
+      "passed_all_gates": true,
+      "total_mdl_bits_errnorm": 42295,
+      "regression_id": null,
+      "note": "Cross-version IPv4/IPv6 unification, typed flag delegation, compact IANA tables, and CPython 3.13 scoped IPv6Network parity (regraded after package rename to kenosis)"
     }
   ],
-  "schema": "kolmolib-status/2"
+  "schema": "kenosis-status/2"
 }

@@ -13,7 +13,7 @@ The rules close the ways to reach an attribute through a string (`string.Formatt
 module object, whose other attributes nobody listed.
 
 This is the first of two layers, and it is a filter, not the boundary. The boundary is the separate
-process in `kolmolib.isolation`, which never holds the oracle, the reference or the expected
+process in `kenosis.isolation`, which never holds the oracle, the reference or the expected
 answers.
 
 The approach and much of the list content come from the original Kenosis prototype.
@@ -34,7 +34,7 @@ import typing
 from collections.abc import Collection, Iterable, Iterator, Mapping
 from dataclasses import dataclass
 
-from kolmolib.python313 import BUILTIN_NAMES, parse_source
+from kenosis.python313 import BUILTIN_NAMES, parse_source
 
 
 def _names(text: str) -> frozenset[str]:

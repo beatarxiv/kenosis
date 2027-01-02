@@ -18,10 +18,10 @@ cd kenosis
 python3 -m venv .venv
 . .venv/bin/activate
 python3 -m pip install pytest
-python3 -m kolmolib replay statistics_core
+python3 -m kenosis replay statistics_core
 ```
 
-This reproduces the leading entry’s length, compares the source and transformed code hashes, and runs the current public tests. Run `python3 -m kolmolib replay` for the whole board or add `--json` to save the results. The package name is `kolmolib`. Installing this checkout with `python3 -m pip install .` also gives you the `kenosis` command.
+This reproduces the leading entry’s length, compares the source and transformed code hashes, and runs the current public tests. Run `python3 -m kenosis replay` for the whole board or add `--json` to save the results. Installing this checkout with `python3 -m pip install .` also gives you the `kenosis` command.
 
 ## Take part
 
@@ -32,13 +32,13 @@ Choose a target from the [library index](https://kenosis.beatarxiv.org/libraries
 ```sh
 archive=libraries/statistics_core/archive
 mkdir "$archive/my_entry" && cp "$archive/gen1_compressed"/*.py "$archive/my_entry/"
-python3 -m kolmolib score statistics_core "$archive/my_entry" --public-only
+python3 -m kenosis score statistics_core "$archive/my_entry" --public-only
 ```
 
 **Find a counterexample.** Write a short pytest file that passes on the reference and baseline but fails on a current entry. The [guide](docs/join.txt) has a starter test. Preview it without changing any board or test files.
 
 ```sh
-python3 -m kolmolib break statistics_core gen1_compressed test_case.py --preview
+python3 -m kenosis break statistics_core gen1_compressed test_case.py --preview
 ```
 
 A passing public check gives a **preview**. The full grader also runs private tests and checks speed and memory before marking an entry **verified**. Every accepted counterexample becomes a public test for later entries.
@@ -155,7 +155,7 @@ Kenosis puts a fixed length score, hash-committed private tests and Breaker test
 Use a virtual environment with pytest and Git 2.38 or later. From the repository root, run
 
 ```sh
-python3 -m kolmolib kraft
+python3 -m kenosis kraft
 TMPDIR=/dev/shm python3 -m pytest -q tests
 python3 scripts/build_site.py --base-url http://127.0.0.1:8762/
 python3 scripts/check_public.py --check-site
@@ -169,7 +169,7 @@ Open [the local site](http://127.0.0.1:8762/). The build includes the offline sc
 
 | Path | Contents |
 | --- | --- |
-| `kolmolib/` | The scorer, the grader and the command line tool. Uses only the standard library |
+| `kenosis/` | The scorer, the grader and the command line tool. Uses only the standard library |
 | `libraries/<id>/` | Entries, public tests, guide (`join.txt`) and scores for one library |
 | `heldout/` | The private tests and the four private language specs. Only `heldout/README.md` is public |
 | `scripts/build_site.py` | Builds the website and `score.pyz`, the tool as a single file |

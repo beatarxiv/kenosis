@@ -1,4 +1,4 @@
-"""Pytest fixtures loading the target ipaddress_core module from KOLMOLIB_CANDIDATE_DIR."""
+"""Pytest fixtures loading the target ipaddress_core module from KENOSIS_CANDIDATE_DIR."""
 
 from __future__ import annotations
 
@@ -42,7 +42,7 @@ def load_candidate(target_dir: pathlib.Path, mod_name: str = "_ipaddress_core_ta
 
 @pytest.fixture(scope="session")
 def mod() -> types.ModuleType:
-    env_dir = os.environ.get("KOLMOLIB_CANDIDATE_DIR")
+    env_dir = os.environ.get("KENOSIS_CANDIDATE_DIR")
     target = pathlib.Path(env_dir) if env_dir else DEFAULT_CANDIDATE_DIR
     return load_candidate(target)
 

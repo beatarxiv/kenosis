@@ -1,4 +1,4 @@
-"""Pytest fixtures loading the target mini_dsl_family directory from KOLMOLIB_CANDIDATE_DIR."""
+"""Pytest fixtures loading the target mini_dsl_family directory from KENOSIS_CANDIDATE_DIR."""
 
 from __future__ import annotations
 
@@ -57,6 +57,6 @@ def load_family(family_dir: pathlib.Path) -> types.SimpleNamespace:
 
 @pytest.fixture(scope="session")
 def family() -> types.SimpleNamespace:
-    env_dir = os.environ.get("KOLMOLIB_CANDIDATE_DIR")
+    env_dir = os.environ.get("KENOSIS_CANDIDATE_DIR")
     target_dir = pathlib.Path(env_dir) if env_dir else DEFAULT_FAMILY_DIR
     return load_family(target_dir)

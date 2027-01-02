@@ -1,20 +1,20 @@
 """Kenosis measures Python library length and checks behavior.
 
-The kolmolib package uses only the Python 3.12 or 3.13 standard library.
+The kenosis package uses only the Python 3.12 or 3.13 standard library.
 """
 
 from __future__ import annotations
 
 __version__ = "0.2.0"
 
-from kolmolib.audit import audit_files, audit_smuggling
-from kolmolib.bench import (
+from kenosis.audit import audit_files, audit_smuggling
+from kenosis.bench import (
     benchmark_per_function_speed_mem,
     benchmark_speed_mem,
     run_mutation_blast_radius,
     thresholds_from_metadata,
 )
-from kolmolib.board import (
+from kenosis.board import (
     BoardStatus,
     BreakerRecord,
     CandidateRecord,
@@ -29,13 +29,13 @@ from kolmolib.board import (
     sanitize_event_for_history,
     save_metadata,
 )
-from kolmolib.breaker import (
+from kenosis.breaker import (
     BREAKER_HASH_SEEDS,
     namespace_test_source,
     submit_counterexample,
     validate_breaker_test_ast,
 )
-from kolmolib.runner import (
+from kenosis.runner import (
     install_candidate_sandbox,
     load_candidate,
     load_reference,
@@ -46,7 +46,7 @@ from kolmolib.runner import (
     run_status,
     run_transfer,
 )
-from kolmolib.scorer import (
+from kenosis.scorer import (
     ConditionalExtensionReport,
     CrossModuleRedundancyFinding,
     ExtensionDeltaReport,

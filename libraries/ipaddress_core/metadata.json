@@ -1,5 +1,5 @@
 {
-  "schema": "kolmolib-target/2",
+  "schema": "kenosis-target/2",
   "library_id": "ipaddress_core",
   "title": "IPv4 and IPv6 networks",
   "description": "Can IPv4 and IPv6 share more code? Keep Python’s rules for parsing, formatting, address arithmetic and network membership.",
@@ -15,8 +15,8 @@
     "re"
   ],
   "baseline_candidate": "gen0_stdlib",
-  "public_test_env_var": "KOLMOLIB_CANDIDATE_DIR",
-  "heldout_commitment_sha256": "1025658a322c266fcef50dfe21943fd63abe1d33408cf3dc6aeaaca6f9d2de71",
+  "public_test_env_var": "KENOSIS_CANDIDATE_DIR",
+  "heldout_commitment_sha256": "6da3eb8fb89b4d5fc153aef2d7dc372a068befba775e39fefae06118e17ad92a",
   "speed_max_ratio": 1.15,
   "peak_mem_max_ratio": 2.0,
   "retained_bytes_max_per_round": 65536,

@@ -6,8 +6,8 @@ from pathlib import Path
 
 import pytest
 
-from kolmolib.cli import main
-from kolmolib.replay import Issue
+from kenosis.cli import main
+from kenosis.replay import Issue
 
 
 def test_replay_checks_published_values_and_todays_public_tests(

@@ -6,16 +6,16 @@ from pathlib import Path
 
 import pytest
 
-from kolmolib.board import UnsafeText
+from kenosis.board import UnsafeText
 from scripts.build_site import build_score_pyz, main
 
 
 def test_scorer_download_is_reproducible_and_excludes_local_modules(tmp_path: Path) -> None:
     source = Path(__file__).resolve().parents[1]
     checkout = tmp_path / "checkout"
-    shutil.copytree(source / "kolmolib", checkout / "kolmolib", ignore=shutil.ignore_patterns("__pycache__"))
+    shutil.copytree(source / "kenosis", checkout / "kenosis", ignore=shutil.ignore_patterns("__pycache__"))
     shutil.copyfile(source / "LICENSE", checkout / "LICENSE")
-    (checkout / "kolmolib" / "draft.py").write_text("draft = 1\n", encoding="utf-8")
+    (checkout / "kenosis" / "draft.py").write_text("draft = 1\n", encoding="utf-8")
     pyz = build_score_pyz(source, tmp_path)
     original = pyz.read_bytes()
     assert build_score_pyz(checkout, tmp_path).read_bytes() == original
@@ -23,7 +23,7 @@ def test_scorer_download_is_reproducible_and_excludes_local_modules(tmp_path: Pa
     assert (tmp_path / "score.pyz.sha256").read_bytes() == f"{digest}  score.pyz\n".encode("ascii")
 
     # A link to a local draft in place of a known module must fail the build.
-    module = checkout / "kolmolib" / "cli.py"
+    module = checkout / "kenosis" / "cli.py"
     module.unlink()
     module.symlink_to("draft.py")
     with pytest.raises(UnsafeText):

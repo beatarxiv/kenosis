@@ -1,5 +1,5 @@
 {
-  "schema": "kolmolib-target/2",
+  "schema": "kenosis-target/2",
   "library_id": "mini_dsl_family",
   "title": "Six mini-languages",
   "description": "Find common code in six small languages, from CSV schemas to route patterns. Put it in basis.py and pay for it once. Each language can use that shared code.",
@@ -36,8 +36,8 @@
     "typing"
   ],
   "baseline_candidate": "gen0_uncompressed",
-  "public_test_env_var": "KOLMOLIB_CANDIDATE_DIR",
-  "heldout_commitment_sha256": "0bd7192ea0412ce7b4ce4675a729b14c1ec8bd92444f2259d656fd9e106761d0",
+  "public_test_env_var": "KENOSIS_CANDIDATE_DIR",
+  "heldout_commitment_sha256": "224f66d2f478d08924cf3f4a1302367e7622bb3c6be4868ddf66d8c975bbeb65",
   "speed_max_ratio": 1.25,
   "peak_mem_max_ratio": 2.0,
   "retained_bytes_max_per_round": 65536,

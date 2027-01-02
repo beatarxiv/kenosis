@@ -12,7 +12,7 @@ from __future__ import annotations
 from base64 import b64encode
 from pathlib import Path
 
-from kolmolib.demo import INPUTS, examples
+from kenosis.demo import INPUTS, examples
 
 
 def render() -> str:

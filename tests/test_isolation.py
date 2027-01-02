@@ -11,16 +11,16 @@ import types
 
 import pytest
 
-from kolmolib import confinement
-from kolmolib.board import (
+from kenosis import confinement
+from kenosis.board import (
     Verdict,
     compute_dir_commitment,
     load_history,
     load_metadata,
     save_metadata,
 )
-from kolmolib.breaker import submit_counterexample
-from kolmolib.runner import SuiteMismatch, pose_library, run_score, run_transfer
+from kenosis.breaker import submit_counterexample
+from kenosis.runner import SuiteMismatch, pose_library, run_score, run_transfer
 
 ORACLE = """
 import json
@@ -36,7 +36,7 @@ def run_oracle(cand, ref):
 
 
 def run_speed_mem(cand, ref):
-    from kolmolib.bench import benchmark_speed_mem
+    from kenosis.bench import benchmark_speed_mem
 
     return benchmark_speed_mem(
         lambda batch: [cand.identity(x) for x in batch],
@@ -241,7 +241,7 @@ def test_a_submission_that_gets_past_the_audit_finds_nothing_private_and_cannot_
     del unconfined.last_word
     assert json.loads(capsys.readouterr().out)["all_passed"] is True
 
-    monkeypatch.setattr("kolmolib.scorer.audit_files", lambda files, **kwargs: {path: [] for path in files})
+    monkeypatch.setattr("kenosis.scorer.audit_files", lambda files, **kwargs: {path: [] for path in files})
     honest, _ = run_score("toy", "gen0_baseline", repo_root=tmp_path, record=False, skip_mutation=True)
     assert honest["verdict"] == Verdict.VERIFIED.value
 

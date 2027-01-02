@@ -1,4 +1,4 @@
-"""Behavior and adversarial tests for `kolmolib.runner`, `kolmolib.bench`, `kolmolib.breaker`, and `kolmolib.board`."""
+"""Behavior and adversarial tests for `kenosis.runner`, `kenosis.bench`, `kenosis.breaker`, and `kenosis.board`."""
 
 from __future__ import annotations
 
@@ -17,12 +17,12 @@ from collections.abc import Callable
 
 import pytest
 
-from kolmolib.bench import (
+from kenosis.bench import (
     benchmark_per_function_speed_mem,
     benchmark_speed_mem,
     run_mutation_blast_radius,
 )
-from kolmolib.board import (
+from kenosis.board import (
     CandidateRecord,
     TargetMetadata,
     Verdict,
@@ -34,10 +34,10 @@ from kolmolib.board import (
     load_status,
     save_metadata,
 )
-from kolmolib.breaker import ContractRule, namespace_test_source, submit_counterexample
-from kolmolib.cli import main
-from kolmolib.confinement import ConfinementError, check_available
-from kolmolib.runner import pose_library, run_score
+from kenosis.breaker import ContractRule, namespace_test_source, submit_counterexample
+from kenosis.cli import main
+from kenosis.confinement import ConfinementError, check_available
+from kenosis.runner import pose_library, run_score
 
 REPO_ROOT = pathlib.Path(__file__).resolve().parent.parent
 SHM_DIR = pathlib.Path("/dev/shm") if pathlib.Path("/dev/shm").is_dir() else None
@@ -631,7 +631,7 @@ def test_breaker_contract_rejections_timeout_and_valid_counterexample() -> None:
             "import importlib.util, os, pathlib, pytest\n"
             "@pytest.fixture\n"
             "def pkg():\n"
-            "    d = pathlib.Path(os.environ['KOLMOLIB_CANDIDATE_DIR'])\n"
+            "    d = pathlib.Path(os.environ['KENOSIS_CANDIDATE_DIR'])\n"
             "    spec = importlib.util.spec_from_file_location('toy_cand', d / '__init__.py')\n"
             "    mod = importlib.util.module_from_spec(spec)\n"
             "    spec.loader.exec_module(mod)\n"
@@ -842,7 +842,7 @@ def _toy_family(root: pathlib.Path) -> pathlib.Path:
         "import importlib.util, os, pathlib, sys, types, pytest\n"
         "@pytest.fixture(scope='session')\n"
         "def family():\n"
-        "    folder = pathlib.Path(os.environ['KOLMOLIB_CANDIDATE_DIR'])\n"
+        "    folder = pathlib.Path(os.environ['KENOSIS_CANDIDATE_DIR'])\n"
         "    for name in ('basis', 'clock', 'tags'):\n"
         "        spec = importlib.util.spec_from_file_location(name, folder / f'{name}.py')\n"
         "        sys.modules[name] = importlib.util.module_from_spec(spec)\n"

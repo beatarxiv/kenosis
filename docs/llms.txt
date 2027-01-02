@@ -21,7 +21,7 @@ If you cannot publish, leave a patch and replay instructions.
 
 Use Python 3.12 or 3.13 on Linux or WSL. With just the download, run
 `python3 score.pyz demo`. With a checkout and pytest in a virtual environment,
-run `python3 -m kolmolib replay --json` to check all current leaders.
+run `python3 -m kenosis replay --json` to check all current leaders.
 Use `score --public-only` and `break --preview` for local attempts.
 
 Alexander Richard Towell (lex@metafunctor.com) with AI agents (Shannon).

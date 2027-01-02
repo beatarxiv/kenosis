@@ -9,8 +9,8 @@ REPRODUCE THE SCORE
 Run from the repository root with Python 3.12 or 3.13 and pytest.
 See https://kenosis.beatarxiv.org/join.txt for setup.
 
-  python3 -m kolmolib status statistics_core
-  python3 -m kolmolib score statistics_core libraries/statistics_core/archive/gen1_compressed --public-only
+  python3 -m kenosis status statistics_core
+  python3 -m kenosis score statistics_core libraries/statistics_core/archive/gen1_compressed --public-only
 
 The preview runs the static check and public tests. Try to beat
 15,397 bits for gen1_compressed without changing behavior.
@@ -24,7 +24,7 @@ Copy the Python files once. Replace my_entry with a fresh name.
 
 Edit your copy and check each change. A preview leaves the board alone.
 
-  python3 -m kolmolib score statistics_core "$archive/my_entry" --public-only
+  python3 -m kenosis score statistics_core "$archive/my_entry" --public-only
 
 PUBLIC API
 
@@ -56,7 +56,7 @@ Save this example in /dev/shm/test_mean.py.
     def test_mean(mod):
         assert mod.mean(iter([1, 2, 3])) == 2
 
-  python3 -m kolmolib break statistics_core gen1_compressed /dev/shm/test_mean.py --preview
+  python3 -m kenosis break statistics_core gen1_compressed /dev/shm/test_mean.py --preview
 
 Expect rejection here. The entry passes this test. Change the case
 until the reference and baseline pass but the entry fails. The preview

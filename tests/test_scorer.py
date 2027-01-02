@@ -1,4 +1,4 @@
-"""Behavior and adversarial security tests for `kolmolib.scorer`."""
+"""Behavior and adversarial security tests for `kenosis.scorer`."""
 
 from __future__ import annotations
 
@@ -11,11 +11,11 @@ import sys
 import tempfile
 import pytest
 
-from kolmolib import confinement
-from kolmolib.board import Verdict, load_metadata
-from kolmolib.cli import main
-from kolmolib.runner import pose_library, run_score, run_transfer
-from kolmolib.scorer import (
+from kenosis import confinement
+from kenosis.board import Verdict, load_metadata
+from kenosis.cli import main
+from kenosis.runner import pose_library, run_score, run_transfer
+from kenosis.scorer import (
     audit_smuggling,
     emit_erased_package,
     emit_erased_source,

@@ -25,7 +25,7 @@ A new test in `breakers/` targets the current leader. A test in `breakers/<candi
 
 The last three have no `reference/` folder. Their reference is the module in Python's own standard library.
 
-To propose a library, scaffold it with `python3 -m kolmolib pose <lib_id> --title "<Title>"`, then open an issue. The maintainer adds the private tests, their hash, `status.json` and `history.jsonl`.
+To propose a library, scaffold it with `python3 -m kenosis pose <lib_id> --title "<Title>"`, then open an issue. The maintainer adds the private tests, their hash, `status.json` and `history.jsonl`.
 
 ## Keep private files out
 

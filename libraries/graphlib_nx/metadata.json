@@ -1,5 +1,5 @@
 {
-  "schema": "kolmolib-target/2",
+  "schema": "kenosis-target/2",
   "library_id": "graphlib_nx",
   "title": "Graph algorithms",
   "description": "Find a shorter way to traverse graphs, detect cycles and compute shortest paths. Different algorithms can share a search loop, but they must still handle directed graphs and weighted edges.",
@@ -26,8 +26,8 @@
     "typing"
   ],
   "baseline_candidate": "gen0_baseline",
-  "public_test_env_var": "KOLMOLIB_CANDIDATE_DIR",
-  "heldout_commitment_sha256": "4b2a90d38a65dc5220eefc010f1b34584e1194e8d91680619c9986610fa48f10",
+  "public_test_env_var": "KENOSIS_CANDIDATE_DIR",
+  "heldout_commitment_sha256": "a9b24aca593a2a2be18a813e6f0ebc15915b65c4cf80161738a41511dc3cd357",
   "speed_max_ratio": 1.15,
   "peak_mem_max_ratio": 2.0,
   "retained_bytes_max_per_round": 32768,

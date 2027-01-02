@@ -2,7 +2,7 @@
 """Static site builder and offline score.pyz packager for Kenosis.
 
 Generates a calm, minimalist static site under `site/` from strictly public
-inputs (`docs/`, `libraries/`, and the stdlib-only `kolmolib/` package).
+inputs (`docs/`, `libraries/`, and the stdlib-only `kenosis/` package).
 Never reads, lists, or copies anything from `heldout/`.
 
 Standard library only (Python 3.12 or 3.13).
@@ -35,7 +35,7 @@ REPO_DEFAULT = Path(__file__).resolve().parent.parent
 if str(REPO_DEFAULT) not in sys.path:
     sys.path.insert(0, str(REPO_DEFAULT))
 
-from kolmolib.board import (
+from kenosis.board import (
     BoardStatus,
     CandidateRecord,
     PathSegment,
@@ -46,7 +46,7 @@ from kolmolib.board import (
     load_metadata,
     load_status,
 )
-from kolmolib.demo import INPUTS, Version, examples
+from kenosis.demo import INPUTS, Version, examples
 
 with (REPO_DEFAULT / "pyproject.toml").open("rb") as project:
     _urls = tomllib.load(project)["project"]["urls"]
@@ -237,7 +237,7 @@ def discover_libraries(repo_root: Path) -> list[LibrarySnapshot]:
             join_text = (
                 f"JOIN {target.library_id.upper()}\n\n"
                 f"{target.description}\n\n"
-                f"  python3 -m kolmolib status {target.library_id}\n"
+                f"  python3 -m kenosis status {target.library_id}\n"
             )
         snapshots.append(
             LibrarySnapshot(
@@ -252,7 +252,7 @@ def discover_libraries(repo_root: Path) -> list[LibrarySnapshot]:
 
 
 # Shipping the command line tool is an explicit selection. In particular, a local
-# development module in kolmolib/ must not become part of the public download.
+# development module in kenosis/ must not become part of the public download.
 DISTRIBUTED_MODULES = (
     "__init__", "__main__", "audit", "bench", "board", "breaker", "cli", "confinement",
     "demo", "isolation", "python313", "replay", "runner", "scorer", "wire", "worker",
@@ -273,12 +273,12 @@ def build_score_pyz(repo_root: Path, site_dir: Path) -> Path:
         info.external_attr = (stat.S_IFREG | 0o644) << 16
         return info
 
-    files = ["LICENSE", *(f"kolmolib/{name}.py" for name in DISTRIBUTED_MODULES)]
+    files = ["LICENSE", *(f"kenosis/{name}.py" for name in DISTRIBUTED_MODULES)]
     with io.BytesIO() as stream:
         stream.write(b"#!/usr/bin/env python3\n")
         with zipfile.ZipFile(stream, "w") as archive:
             archive.writestr(
-                member("__main__.py"), b"from kolmolib.cli import main\n\nraise SystemExit(main())\n"
+                member("__main__.py"), b"from kenosis.cli import main\n\nraise SystemExit(main())\n"
             )
             for name in files:
                 source = repo_root / name
@@ -584,7 +584,7 @@ def render_index_html(
         <p>Download <a href="score.pyz" download>score.pyz</a> and run this in the download folder.
         The example above uses the same scorer. No packages or account needed.</p>
         {_command("python3 score.pyz demo", "demo-command")}
-        <p class="note">Use Python 3.12 or 3.13 on Linux or WSL. The Python module is called <code>kolmolib</code>.</p>
+        <p class="note">Use Python 3.12 or 3.13 on Linux or WSL.</p>
         <details><summary>Check the download</summary>
           <p>Save <a href="score.pyz.sha256" download>score.pyz.sha256</a> beside the tool.
           You can also build it from the same source revision and compare the two files.</p>
@@ -597,7 +597,7 @@ def render_index_html(
         and fails on a shorter entry.{first}</p>
         <p>With a <a href="{REPO_URL}">checkout</a> and pytest in a virtual environment,
         check the bit counts, code hashes and public tests of all the leaders.</p>
-        {_command("python3 -m kolmolib replay", "replay-command")}
+        {_command("python3 -m kenosis replay", "replay-command")}
         <a class="text-link" href="join.txt">Read the contributor guide →</a>
         <p class="note">Choose your own target from the <a href="libraries.json">library index</a>.
         Agents can investigate, test and submit results directly.</p>
@@ -826,7 +826,7 @@ def _next_step(lib: LibrarySnapshot, example: PathSegment) -> str:
     if example == lib.target.baseline_candidate:
         return """<p>The baseline is still the entry to beat. A Breaker test must pass on
         the baseline, so start by shortening it. <a href="join.txt">Make a working copy →</a></p>"""
-    command = f"python3 -m kolmolib break {lib.lib_id} {example} test_case.py --preview"
+    command = f"python3 -m kenosis break {lib.lib_id} {example} test_case.py --preview"
     return f"""
       <details id="commands">
         <summary>Try a counterexample against {_esc(example)}</summary>
@@ -848,7 +848,7 @@ def render_library_html(
     target = lib.target
     example = PathSegment(best["candidate"]) if best else target.baseline_candidate
     archive = f"libraries/{lib.lib_id}/archive/{example}"
-    command = f"python3 -m kolmolib score {lib.lib_id} {archive} --public-only"
+    command = f"python3 -m kenosis score {lib.lib_id} {archive} --public-only"
     best_label = f"{lib.best_bits:,} bits" if lib.best_bits is not None else "No verified entry"
     change = f" · {_fmt_delta_pct(lib.best_delta_pct)}" if lib.best_delta_pct is not None else ""
     grade = _grade_summary(lib.score_for(best)) if best else ""
@@ -1034,7 +1034,7 @@ def render_libraries_json(libs: Sequence[LibrarySnapshot], built_at: str) -> dic
             )
         entries.append(entry)
     return {
-        "schema": "kolmolib-site-index/1",
+        "schema": "kenosis-site-index/1",
         "repository": REPO_URL,
         "built_at": built_at,
         "libraries": entries,
@@ -1100,7 +1100,7 @@ def _check_site_output(output: Path, staged: Path) -> None:
     for name in (".nojekyll", "index.html", "libraries.json", "score.pyz"):
         if (output / name).is_symlink() or not (output / name).is_file():
             raise UnsafeText(f"Choose an empty directory. {output} is not a generated site.")
-    if _read_json(output / "libraries.json").get("schema") != "kolmolib-site-index/1":
+    if _read_json(output / "libraries.json").get("schema") != "kenosis-site-index/1":
         raise UnsafeText(f"Unrecognized site index in {output}. Choose an empty directory.")
 
     # Compare against what this build writes. A new build can omit a previous CNAME.

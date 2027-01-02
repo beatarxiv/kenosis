@@ -1,5 +1,5 @@
 {
-  "schema": "kolmolib-target/2",
+  "schema": "kenosis-target/2",
   "library_id": "difflib_core",
   "title": "Sequence matching and diffs",
   "description": "Match two sequences and turn their differences into an edit script. Keep Python’s lazy output, junk filtering and caching behavior.",
@@ -17,8 +17,8 @@
     "types"
   ],
   "baseline_candidate": "gen0_stdlib",
-  "public_test_env_var": "KOLMOLIB_CANDIDATE_DIR",
-  "heldout_commitment_sha256": "370f3518ef9f1b62dc261fbfe9985cdb9b78cbb30e1993f607f99dbbf5d29ecf",
+  "public_test_env_var": "KENOSIS_CANDIDATE_DIR",
+  "heldout_commitment_sha256": "177224694ba9ba8bcf8d55522ad2929b669808ebcbedb18b7790fdad7d1c06bc",
   "speed_max_ratio": 1.15,
   "peak_mem_max_ratio": 2.0,
   "retained_bytes_max_per_round": 65536,

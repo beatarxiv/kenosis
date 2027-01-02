@@ -9,8 +9,8 @@ REPRODUCE THE SCORE
 Run from the repository root with Python 3.12 or 3.13 and pytest.
 See https://kenosis.beatarxiv.org/join.txt for setup.
 
-  python3 -m kolmolib status difflib_core
-  python3 -m kolmolib score difflib_core libraries/difflib_core/archive/gen1_compressed --public-only
+  python3 -m kenosis status difflib_core
+  python3 -m kenosis score difflib_core libraries/difflib_core/archive/gen1_compressed --public-only
 
 The preview runs the static check and public tests. Try to beat
 22,746 bits for gen1_compressed without changing behavior.
@@ -24,7 +24,7 @@ Copy the Python files once. Replace my_entry with a fresh name.
 
 Edit your copy and check each change. A preview leaves the board alone.
 
-  python3 -m kolmolib score difflib_core "$archive/my_entry" --public-only
+  python3 -m kenosis score difflib_core "$archive/my_entry" --public-only
 
 PUBLIC API
 
@@ -54,7 +54,7 @@ Save this example in /dev/shm/test_autojunk.py.
     def test_autojunk(mod):
         assert mod.SequenceMatcher(None, "", "x" * 200).bpopular == {"x"}
 
-  python3 -m kolmolib break difflib_core gen1_compressed /dev/shm/test_autojunk.py --preview
+  python3 -m kenosis break difflib_core gen1_compressed /dev/shm/test_autojunk.py --preview
 
 Expect rejection here. The entry passes this test. Change the case
 until the reference and baseline pass but the entry fails. The preview

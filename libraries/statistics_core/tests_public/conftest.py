@@ -1,4 +1,4 @@
-"""Pytest fixture loading the target statistics_core module from KOLMOLIB_CANDIDATE_DIR.
+"""Pytest fixture loading the target statistics_core module from KENOSIS_CANDIDATE_DIR.
 
 An answer can be right and still differ from CPython's, for example by rounding. `tie_break_policy` in
 `metadata.json` says which answers count as right. A test sees CPython's answer in place of any right
@@ -109,7 +109,7 @@ def as_tests_see(function: Callable[..., Any], name: str) -> Callable[..., Any]:
 
 @pytest.fixture(scope="session")
 def mod() -> types.ModuleType:
-    env_dir = os.environ.get("KOLMOLIB_CANDIDATE_DIR")
+    env_dir = os.environ.get("KENOSIS_CANDIDATE_DIR")
     target = pathlib.Path(env_dir) if env_dir else DEFAULT_CANDIDATE_DIR
     library = load_statistics_module(target, mod_name="_statistics_public_target")
     shown = types.ModuleType(library.__name__)  # a copy, so the library still calls its own functions

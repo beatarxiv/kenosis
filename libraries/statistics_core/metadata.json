@@ -1,5 +1,5 @@
 {
-  "schema": "kolmolib-target/2",
+  "schema": "kenosis-target/2",
   "library_id": "statistics_core",
   "title": "Descriptive statistics",
   "description": "Shorten 14 functions from Python’s statistics module. Keep the right return types and handle generators, large values that cancel and special floating-point values.",
@@ -24,8 +24,8 @@
     "typing"
   ],
   "baseline_candidate": "gen0_stdlib",
-  "public_test_env_var": "KOLMOLIB_CANDIDATE_DIR",
-  "heldout_commitment_sha256": "769e0491232442b9b03c4ac78a2780cb8fafaac5b33f8aa95c0b28b5bb21fcad",
+  "public_test_env_var": "KENOSIS_CANDIDATE_DIR",
+  "heldout_commitment_sha256": "c549ea0cdb6dfd45c835b13d3ef1ef95c1e109fa0659d4b8230f07cf7c703815",
   "speed_max_ratio": 1.15,
   "peak_mem_max_ratio": 2.0,
   "retained_bytes_max_per_round": 32768,

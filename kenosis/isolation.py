@@ -3,11 +3,11 @@
 Two processes take part in grading:
 
 - The grader holds the oracle, the reference and the expected answers. It never runs a line of the
-  submission. What it hands to an oracle as "the candidate" is a stand-in (see `kolmolib.wire`).
-- The other process (see `kolmolib.worker`) runs the submission. It is confined before it receives
+  submission. What it hands to an oracle as "the candidate" is a stand-in (see `kenosis.wire`).
+- The other process (see `kenosis.worker`) runs the submission. It is confined before it receives
   any, and all it ever hears of the grading is the arguments of the calls that the oracle makes.
 
-So the audit in `kolmolib.audit` may miss a trick without giving anything away. A submission that
+So the audit in `kenosis.audit` may miss a trick without giving anything away. A submission that
 takes over its own process finds no answers there, cannot open a file or a socket to look for them
 or to pass on what it saw, and has no part in how the verdict is reached or reported. It can still
 answer the calls it is asked to make, which is all it could do anyway.
@@ -44,25 +44,25 @@ from collections.abc import Callable, Iterator, Mapping
 from dataclasses import dataclass, field
 from typing import Any, BinaryIO
 
-from kolmolib import confinement, worker
-from kolmolib.audit import DUNDER_METHODS, path_to_mod_key
-from kolmolib.board import TargetMetadata
-from kolmolib.confinement import ConfinementError
-from kolmolib.wire import PLAIN_DATA, End, Lost, Op, whereabouts
+from kenosis import confinement, worker
+from kenosis.audit import DUNDER_METHODS, path_to_mod_key
+from kenosis.board import TargetMetadata
+from kenosis.confinement import ConfinementError
+from kenosis.wire import PLAIN_DATA, End, Lost, Op, whereabouts
 
 # Reads the modules named in `_SENT` as text from the pipe, so the process needs no path to them.
 _BOOT = """
 import json, sys, types
 reader, writer = open(int(sys.argv[1]), "rb"), open(int(sys.argv[2]), "wb")
-package = sys.modules["kolmolib"] = types.ModuleType("kolmolib")
+package = sys.modules["kenosis"] = types.ModuleType("kenosis")
 for name, text in json.loads(reader.readline()):
-    module = sys.modules["kolmolib." + name] = types.ModuleType("kolmolib." + name)
+    module = sys.modules["kenosis." + name] = types.ModuleType("kenosis." + name)
     setattr(package, name, module)
-    exec(compile(text, f"<kolmolib.{name}>", "exec"), module.__dict__)
+    exec(compile(text, f"<kenosis.{name}>", "exec"), module.__dict__)
 module.main(reader, writer)
 """
 _SENT = ("confinement", "wire", "worker")
-_PACKAGE = "_kolmolib_cand"
+_PACKAGE = "_kenosis_cand"
 
 
 # ----------------------------------------- What a Process Loads
@@ -185,9 +185,9 @@ def _processor_time_of(pid: int) -> Callable[[], float]:
 
 
 def _text_of(module: str) -> str:
-    source = pkgutil.get_data("kolmolib", f"{module}.py")  # also reads from `score.pyz`
+    source = pkgutil.get_data("kenosis", f"{module}.py")  # also reads from `score.pyz`
     if source is None:
-        raise FileNotFoundError(f"kolmolib/{module}.py")
+        raise FileNotFoundError(f"kenosis/{module}.py")
     return source.decode("utf-8")
 
 
@@ -338,7 +338,7 @@ def run_pytest(
     own_tests = tests if tests.is_dir() else tests.parent
     env = {name: os.environ[name] for name in _VARIABLES_PASSED_ON if name in os.environ}
     with tempfile.TemporaryDirectory(
-        prefix="kolmo_pytest_", dir="/dev/shm" if os.path.isdir("/dev/shm") else None,
+        prefix="kenosis_pytest_", dir="/dev/shm" if os.path.isdir("/dev/shm") else None,
         ignore_cleanup_errors=True,
     ) as folder:
         scratch = pathlib.Path(folder)
@@ -360,7 +360,7 @@ def run_pytest(
             readable = _readable(lib_dir, own_tests, submission, package)
             confine = functools.partial(confinement.restrict, readable, (str(scratch), os.devnull))
         # Every library's `conftest.py` reads the first of these. The others are older names for it.
-        for name in filter(None, ("KOLMOLIB_CANDIDATE_DIR", meta.public_test_env_var, "GRAPH_PKG_DIR")):
+        for name in filter(None, ("KENOSIS_CANDIDATE_DIR", meta.public_test_env_var, "GRAPH_PKG_DIR")):
             env[name] = str(submission.resolve())
         env |= {
             "HOME": str(scratch), "TMPDIR": str(scratch), "PYTHONDONTWRITEBYTECODE": "1",

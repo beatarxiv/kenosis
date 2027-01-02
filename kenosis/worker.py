@@ -1,6 +1,6 @@
 """The process that runs submitted code.
 
-`kolmolib.isolation` starts it with the text of this file, `wire.py` and `confinement.py`, and with
+`kenosis.isolation` starts it with the text of this file, `wire.py` and `confinement.py`, and with
 nothing else: no path, no environment, no open file but one pipe each way. Before the first line of
 a submission reaches it, it has given up files, sockets and child processes for good. Code that
 breaks out of every other guard finds here the submission itself, the standard library modules that
@@ -26,8 +26,8 @@ import types
 from collections.abc import Callable, Iterable, Mapping
 from typing import Any, BinaryIO
 
-from kolmolib import confinement
-from kolmolib.wire import End, Lost, Op
+from kenosis import confinement
+from kenosis.wire import End, Lost, Op
 
 _NOBODY = 65534
 

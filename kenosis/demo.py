@@ -11,7 +11,7 @@ from collections.abc import Callable
 from dataclasses import dataclass
 from enum import StrEnum
 
-from kolmolib.scorer import score_source
+from kenosis.scorer import score_source
 
 
 def _original(x: int) -> int:

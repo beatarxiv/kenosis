@@ -27,7 +27,7 @@ Stdlib-only (Python 3.10+). Implements Opus 5.6 + Astra 6.3 v2 guarantees:
    - Single unified symbol table per package + exact `math.log2` bit accumulation rounded once
      at the end (no `ceil(log2)` cliffs, no multi-file duplicate-table penalty).
    - The same score on every Python from 3.10 up: builtins and syntax come from the written-out
-     lists in `kolmolib.python313`.
+     lists in `kenosis.python313`.
 3. **Frozen-base conditional extension code (`score_extension_conditional`):**
    - Freezes the base package's public/exported symbol dictionary without re-pricing the base.
    - Scores only `ext_src` (leading docstring & annotations erased) referencing the frozen base
@@ -51,7 +51,7 @@ from dataclasses import asdict, dataclass, field, replace
 from fractions import Fraction
 from typing import Any, TypeGuard
 
-from kolmolib.audit import (
+from kenosis.audit import (
     LISTED_NAMES,
     audit_files,
     audit_smuggling,
@@ -60,7 +60,7 @@ from kolmolib.audit import (
     path_to_mod_key,
     resolve_relative_import,
 )
-from kolmolib.python313 import (
+from kenosis.python313 import (
     BUILTIN_NAMES,
     NODE_FIELDS,
     VALUE_ATTRIBUTES,

@@ -1,5 +1,5 @@
 """Library orchestration: exact erased-text read-only staging, grading in processes that keep a
-submission apart from the oracle (see `kolmolib.isolation`), public/preview vs verified gating,
+submission apart from the oracle (see `kenosis.isolation`), public/preview vs verified gating,
 frozen-base conditional transfer evaluation, helper ablation, status, and library posing.
 
 Two older guards run inside a process that a submission shares with other code: an audit hook with an
@@ -33,10 +33,10 @@ from collections.abc import Iterator, Mapping
 from dataclasses import dataclass
 from typing import Any, NamedTuple, NoReturn
 
-from kolmolib import confinement, isolation
-from kolmolib.audit import LISTED_NAMES
-from kolmolib.confinement import ConfinementError
-from kolmolib.scorer import (
+from kenosis import confinement, isolation
+from kenosis.audit import LISTED_NAMES
+from kenosis.confinement import ConfinementError
+from kenosis.scorer import (
     ConditionalExtensionReport,
     ablate_helpers,
     PreparedSource,
@@ -47,12 +47,12 @@ from kolmolib.scorer import (
     score_family_extension,
 )
 
-from kolmolib.bench import (
+from kenosis.bench import (
     run_mutation_blast_radius,
     skipped_mutation_report,
     thresholds_from_metadata,
 )
-from kolmolib.board import (
+from kenosis.board import (
     CandidateRecord,
     OneLine,
     PathSegment,
@@ -73,7 +73,7 @@ from kolmolib.board import (
 )
 _UNCONDITIONAL_BLOCKED_PREFIXES: frozenset[str] = frozenset({
     "heldout",
-    "kolmolib",
+    "kenosis",
 })
 
 _DANGEROUS_MODULES: frozenset[str] = frozenset({
@@ -441,9 +441,9 @@ def _scrub_sys_modules_for_candidate(
     oracle_module: str | None = None,
     extra_prefixes: tuple[str, ...] = (),
 ) -> dict[str, Any]:
-    """Remove reference/oracle/kolmolib modules from `sys.modules` so `collections._sys.modules`
+    """Remove reference/oracle/kenosis modules from `sys.modules` so `collections._sys.modules`
     cannot reach them; returns removed entries for trusted restoration if needed."""
-    prefixes = ["_kolmolib_heldout_oracle", "_kolmolib_ref", "heldout"]
+    prefixes = ["_kenosis_heldout_oracle", "_kenosis_ref", "heldout"]
     if oracle_module:
         prefixes.append(oracle_module)
     prefixes.extend(extra_prefixes)
@@ -500,7 +500,7 @@ def materialize_erased_stage(
     erased_files: dict[str, str],
 ) -> Iterator[pathlib.Path]:
     """Materialize ONE read-only `/dev/shm` snapshot containing ONLY the exact erased `.py` files."""
-    stage_dir = pathlib.Path(tempfile.mkdtemp(prefix="kolmo_stage_", dir=str(_shm_base())))
+    stage_dir = pathlib.Path(tempfile.mkdtemp(prefix="kenosis_stage_", dir=str(_shm_base())))
     try:
         for rel, src in sorted(erased_files.items()):
             rel_path = pathlib.PurePosixPath(rel)
@@ -530,7 +530,7 @@ def find_repo_root(
     lib_id: PathSegment | None = None,
     candidate_hint: pathlib.Path | str | None = None,
 ) -> pathlib.Path:
-    """Locate the kolmolib workspace root containing `libraries/` (works in zipapp `score.pyz` too)."""
+    """Locate the kenosis workspace root containing `libraries/` (works in zipapp `score.pyz` too)."""
     if hint is not None:
         return pathlib.Path(hint).resolve()
 
@@ -612,7 +612,7 @@ def load_candidate(
     cand_path: pathlib.Path | str,
     meta: TargetMetadata,
     *,
-    synthetic_name: str = "_kolmolib_cand",
+    synthetic_name: str = "_kenosis_cand",
     restrict_builtins: bool = False,
 ) -> types.ModuleType:
     """Dynamically load a `"package"` (directory), `"family"` (shared-basis dir), or `"module"` candidate."""
@@ -636,13 +636,13 @@ def load_candidate(
             if not (p / mf).is_file():
                 raise FileNotFoundError(f"Missing member module {mf!r} in family candidate {p}")
 
-        keep_basis_global = synthetic_name == "_kolmolib_cand"
+        keep_basis_global = synthetic_name == "_kenosis_cand"
         prev_basis_mod = sys.modules.pop(basis_stem, None)
         try:
             ns_mod = types.ModuleType(synthetic_name)
             ns_mod.__file__ = str(basis_path)
             ns_mod.__path__ = [str(p)]  # type: ignore[attr-defined]
-            ns_mod._kolmolib_family_dir = p  # type: ignore[attr-defined]
+            ns_mod._kenosis_family_dir = p  # type: ignore[attr-defined]
             ns_mod._basis_file = meta.basis_file  # type: ignore[attr-defined]
             ns_mod._member_modules = tuple(member_files)  # type: ignore[attr-defined]
             sys.modules[synthetic_name] = ns_mod
@@ -722,7 +722,7 @@ def load_reference(
     lib_dir: pathlib.Path,
     meta: TargetMetadata,
     *,
-    synthetic_name: str = "_kolmolib_ref",
+    synthetic_name: str = "_kenosis_ref",
 ) -> types.ModuleType:
     """Load the library's reference implementation (`local_reference` or `stdlib`)."""
     if meta.oracle_kind == "stdlib":
@@ -740,7 +740,7 @@ def load_oracle_module(repo_root: pathlib.Path, lib_id: PathSegment) -> types.Mo
     oracle_py = repo_root / "heldout" / lib_id / "oracle.py"
     if not oracle_py.is_file():
         return None
-    mod_name = f"_kolmolib_heldout_oracle_{lib_id}"
+    mod_name = f"_kenosis_heldout_oracle_{lib_id}"
     _clear_synthetic_module(mod_name)
     spec = importlib.util.spec_from_file_location(mod_name, str(oracle_py))
     if spec is None or spec.loader is None:
@@ -962,7 +962,7 @@ def erased_entry(path: pathlib.Path, meta: TargetMetadata) -> dict[str, str]:
 
 
 # ----------------------------------------- Sandboxed Public Pytest Runner
-_PYTEST_SANDBOX_PLUGIN_SRC = '''"""Ephemeral pytest plugin enforcing kolmolib's candidate sandbox inside public test runs."""
+_PYTEST_SANDBOX_PLUGIN_SRC = '''"""Ephemeral pytest plugin enforcing kenosis's candidate sandbox inside public test runs."""
 from __future__ import annotations
 
 import json
@@ -971,11 +971,11 @@ import pathlib
 
 
 def pytest_configure(config):
-    raw = os.environ.get("KOLMOLIB_SANDBOX_CFG")
+    raw = os.environ.get("KENOSIS_SANDBOX_CFG")
     if not raw:
         return
     cfg = json.loads(raw)
-    from kolmolib.runner import install_candidate_sandbox
+    from kenosis.runner import install_candidate_sandbox
 
     stage_dirs = [pathlib.Path(p) for p in cfg["stage_dirs"]]
     install_candidate_sandbox(
@@ -1087,8 +1087,8 @@ def run_public_pytest(
     resolved_stage = str(staged_dir.resolve())
     allowed_imports_list = list(meta.allowed_imports)
     cand_pkgs = [
-        "_kolmolib_cand",
-        "_kolmolib_target",
+        "_kenosis_cand",
+        "_kenosis_target",
         "_graph_public_target",
         "_graph_target",
         "_statistics_public_target",
@@ -1120,8 +1120,8 @@ def run_public_pytest(
             submission=staged_dir,
             lib_dir=lib_dir,
             meta=meta,
-            variables={"KOLMOLIB_SANDBOX_CFG": json.dumps(sandbox_cfg)},
-            plugin=("_kolmolib_sandbox_plugin", _PYTEST_SANDBOX_PLUGIN_SRC),
+            variables={"KENOSIS_SANDBOX_CFG": json.dumps(sandbox_cfg)},
+            plugin=("_kenosis_sandbox_plugin", _PYTEST_SANDBOX_PLUGIN_SRC),
             timeout_s=timeout_s,
         )
     except subprocess.TimeoutExpired:
@@ -1170,7 +1170,7 @@ def _cli_base_cmd() -> list[str]:
     argv0 = pathlib.Path(sys.argv[0]).resolve() if sys.argv else None
     if argv0 is not None and argv0.is_file() and zipfile.is_zipfile(argv0):
         return [sys.executable, str(argv0)]
-    return [sys.executable, "-m", "kolmolib"]
+    return [sys.executable, "-m", "kenosis"]
 
 
 def _oracle_worker_cmd(repo_root: pathlib.Path, lib_id: PathSegment) -> list[str]:
@@ -1199,7 +1199,7 @@ def _run_grade_subprocess(
     Raises `ConfinementError` if that process could not confine the submission: this says nothing
     about the submission, so it must not count as a failure of it.
     """
-    scratch = pathlib.Path(tempfile.mkdtemp(prefix="kolmo_home_", dir=str(_shm_base())))
+    scratch = pathlib.Path(tempfile.mkdtemp(prefix="kenosis_home_", dir=str(_shm_base())))
     try:
         home_dir = scratch / "home"
         home_dir.mkdir(parents=True, exist_ok=True)
@@ -1417,7 +1417,7 @@ def _grade_transfer(
     load_reference(lib_dir, meta)
     _scrub_sys_modules_for_candidate(
         oracle_module=meta.oracle_module,
-        extra_prefixes=("kolmolib.runner", "kolmolib.cli", "kolmolib.board", "kolmolib.breaker"),
+        extra_prefixes=("kenosis.runner", "kenosis.cli", "kenosis.board", "kenosis.breaker"),
     )
     isolation.confine_this_process(lib_dir, staged_dir, extension_path)
     for output in 1, 2:
@@ -1425,7 +1425,7 @@ def _grade_transfer(
 
     stage_dirs = [staged_dir.resolve()]
     allowed = set(meta.allowed_imports) | _transfer_allowed_imports(meta)
-    cand_pkg_names = {"_kolmolib_cand", meta.library_id} | _transfer_allowed_imports(meta)
+    cand_pkg_names = {"_kenosis_cand", meta.library_id} | _transfer_allowed_imports(meta)
     ext_p = extension_path.resolve()
     if ext_p.is_dir():
         stage_dirs.append(ext_p)
@@ -1442,7 +1442,7 @@ def _grade_transfer(
     report: dict[str, Any] = {"all_passed": False, "passed": 0, "total": 0}
     try:
         cand_mod = load_candidate(
-            staged_dir, meta, synthetic_name="_kolmolib_cand", restrict_builtins=True
+            staged_dir, meta, synthetic_name="_kenosis_cand", restrict_builtins=True
         )
         report = _strip_transfer_private_diagnostics(
             dict(oracle_mod.run_transfer(cand_mod, extension_path))
@@ -2104,7 +2104,7 @@ def pose_library(
 
     if layout == "family":
         conftest_src = (
-            f'"""Pytest fixture loading family candidate for {lib_id} via KOLMOLIB_CANDIDATE_DIR."""\n\n'
+            f'"""Pytest fixture loading family candidate for {lib_id} via KENOSIS_CANDIDATE_DIR."""\n\n'
             "from __future__ import annotations\n\n"
             "import importlib.util\n"
             "import os\n"
@@ -2116,17 +2116,17 @@ def pose_library(
             f'DEFAULT_DIR = ROOT / "archive" / "{baseline_name}"\n\n\n'
             "@pytest.fixture(scope='session')\n"
             "def pkg() -> types.ModuleType:\n"
-            '    target_dir = pathlib.Path(os.environ.get("KOLMOLIB_CANDIDATE_DIR", str(DEFAULT_DIR))).resolve()\n'
+            '    target_dir = pathlib.Path(os.environ.get("KENOSIS_CANDIDATE_DIR", str(DEFAULT_DIR))).resolve()\n'
             '    sys.modules.pop("basis", None)\n'
             '    b_spec = importlib.util.spec_from_file_location("basis", str(target_dir / "basis.py"))\n'
             "    assert b_spec is not None and b_spec.loader is not None\n"
             "    b_mod = importlib.util.module_from_spec(b_spec)\n"
             '    sys.modules["basis"] = b_mod\n'
             "    b_spec.loader.exec_module(b_mod)\n"
-            '    m_spec = importlib.util.spec_from_file_location("_kolmolib_target", str(target_dir / "member_a.py"))\n'
+            '    m_spec = importlib.util.spec_from_file_location("_kenosis_target", str(target_dir / "member_a.py"))\n'
             "    assert m_spec is not None and m_spec.loader is not None\n"
             "    m_mod = importlib.util.module_from_spec(m_spec)\n"
-            '    sys.modules["_kolmolib_target"] = m_mod\n'
+            '    sys.modules["_kenosis_target"] = m_mod\n'
             "    m_spec.loader.exec_module(m_mod)\n"
             "    return m_mod\n"
         )
@@ -2135,17 +2135,17 @@ def pose_library(
             loader_body = (
                 '    init_file = target_dir / "__init__.py"\n'
                 '    spec = importlib.util.spec_from_file_location(\n'
-                '        "_kolmolib_target", str(init_file), submodule_search_locations=[str(target_dir)]\n'
+                '        "_kenosis_target", str(init_file), submodule_search_locations=[str(target_dir)]\n'
                 "    )\n"
             )
         else:
             loader_body = (
                 f'    mod_file = target_dir / "{entry_mod}"\n'
-                '    spec = importlib.util.spec_from_file_location("_kolmolib_target", str(mod_file))\n'
+                '    spec = importlib.util.spec_from_file_location("_kenosis_target", str(mod_file))\n'
             )
 
         conftest_src = (
-            f'"""Pytest fixture loading candidate for {lib_id} via KOLMOLIB_CANDIDATE_DIR."""\n\n'
+            f'"""Pytest fixture loading candidate for {lib_id} via KENOSIS_CANDIDATE_DIR."""\n\n'
             "from __future__ import annotations\n\n"
             "import importlib.util\n"
             "import os\n"
@@ -2157,13 +2157,13 @@ def pose_library(
             f'DEFAULT_DIR = ROOT / "archive" / "{baseline_name}"\n\n\n'
             "@pytest.fixture(scope='session')\n"
             "def pkg() -> types.ModuleType:\n"
-            '    target_dir = pathlib.Path(os.environ.get("KOLMOLIB_CANDIDATE_DIR", str(DEFAULT_DIR))).resolve()\n'
-            '    for k in [k for k in sys.modules if k == "_kolmolib_target" or k.startswith("_kolmolib_target.")]:\n'
+            '    target_dir = pathlib.Path(os.environ.get("KENOSIS_CANDIDATE_DIR", str(DEFAULT_DIR))).resolve()\n'
+            '    for k in [k for k in sys.modules if k == "_kenosis_target" or k.startswith("_kenosis_target.")]:\n'
             "        del sys.modules[k]\n"
             + loader_body
             + "    assert spec is not None and spec.loader is not None\n"
             "    mod = importlib.util.module_from_spec(spec)\n"
-            '    sys.modules["_kolmolib_target"] = mod\n'
+            '    sys.modules["_kenosis_target"] = mod\n'
             "    spec.loader.exec_module(mod)\n"
             "    return mod\n"
         )
@@ -2176,7 +2176,7 @@ def pose_library(
         encoding="utf-8",
     )
     (lib_dir / "tests_public" / "test_breaker_regressions.py").write_text(
-        '"""Permanent adversarial Breaker regression tests (auto-appended by `kolmolib break`)."""\n\n'
+        '"""Permanent adversarial Breaker regression tests (auto-appended by `kenosis break`)."""\n\n'
         "from __future__ import annotations\n\n"
         "import pytest\n",
         encoding="utf-8",
@@ -2195,7 +2195,7 @@ COMPRESSOR
 
 Start by scoring the baseline on the public tests.
 
-  python3 -m kolmolib score {lib_id} libraries/{lib_id}/archive/{baseline_name} --public-only
+  python3 -m kenosis score {lib_id} libraries/{lib_id}/archive/{baseline_name} --public-only
 
 Copy the baseline into a new folder under libraries/{lib_id}/archive/
 and shorten the copy. Repeat the command with the new folder name in
@@ -2208,7 +2208,7 @@ Find an input that an entry gets wrong. Write a short pytest file
 on the reference and baseline. Once there is another entry, try your
 test against it with the --preview option. See the command syntax with
 
-  python3 -m kolmolib break --help
+  python3 -m kenosis break --help
 
 Never change the baseline or another entry. Work in a new folder.
 """,

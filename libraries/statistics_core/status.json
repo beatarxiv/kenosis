@@ -1,7 +1,7 @@
 {
   "library_id": "statistics_core",
-  "updated_at": "2026-12-31T02:40:52Z",
-  "heldout_commitment_sha256": "769e0491232442b9b03c4ac78a2780cb8fafaac5b33f8aa95c0b28b5bb21fcad",
+  "updated_at": "2027-01-02T02:38:08Z",
+  "heldout_commitment_sha256": "c549ea0cdb6dfd45c835b13d3ef1ef95c1e109fa0659d4b8230f07cf7c703815",
   "active_breaker_regressions": 0,
   "baseline": {
     "candidate": "gen0_stdlib",
@@ -26,7 +26,7 @@
     "per_module_bits_errnorm": {
       "statistics_core.py": 15397
     },
-    "speed_ratio": 1.0282,
+    "speed_ratio": 1.0307,
     "peak_mem_ratio": 1.0212,
     "surviving_mutants": 2,
     "mutation_kill_rate_pct": 91.67,
@@ -34,7 +34,7 @@
     "broken_by_breaker": false,
     "breaker_regressions": [],
     "on_pareto_frontier": true,
-    "timestamp": "2026-12-31T02:40:52Z"
+    "timestamp": "2027-01-02T02:38:08Z"
   },
   "pareto_frontier": [
     {
@@ -52,7 +52,7 @@
       "per_module_bits_errnorm": {
         "statistics_core.py": 15397
       },
-      "speed_ratio": 1.0282,
+      "speed_ratio": 1.0307,
       "peak_mem_ratio": 1.0212,
       "surviving_mutants": 2,
       "mutation_kill_rate_pct": 91.67,
@@ -60,7 +60,7 @@
       "broken_by_breaker": false,
       "breaker_regressions": [],
       "on_pareto_frontier": true,
-      "timestamp": "2026-12-31T02:40:52Z"
+      "timestamp": "2027-01-02T02:38:08Z"
     }
   ],
   "leaderboard": [
@@ -79,7 +79,7 @@
       "per_module_bits_errnorm": {
         "statistics_core.py": 15397
       },
-      "speed_ratio": 1.0282,
+      "speed_ratio": 1.0307,
       "peak_mem_ratio": 1.0212,
       "surviving_mutants": 2,
       "mutation_kill_rate_pct": 91.67,
@@ -87,7 +87,7 @@
       "broken_by_breaker": false,
       "breaker_regressions": [],
       "on_pareto_frontier": true,
-      "timestamp": "2026-12-31T02:40:52Z"
+      "timestamp": "2027-01-02T02:38:08Z"
     },
     {
       "candidate": "gen0_stdlib",
@@ -104,7 +104,7 @@
       "per_module_bits_errnorm": {
         "statistics_core.py": 19114
       },
-      "speed_ratio": 1.0337,
+      "speed_ratio": 1.0664,
       "peak_mem_ratio": 1.0,
       "surviving_mutants": 1,
       "mutation_kill_rate_pct": 95.83,
@@ -112,7 +112,7 @@
       "broken_by_breaker": false,
       "breaker_regressions": [],
       "on_pareto_frontier": false,
-      "timestamp": "2026-12-31T02:39:12Z"
+      "timestamp": "2027-01-02T02:37:35Z"
     }
   ],
   "top_cross_module_redundancies": [],
@@ -122,7 +122,7 @@
       "kind": "score",
       "candidate": "gen0_stdlib",
       "tree_sha256": "49ced8bd7ff94185999ed9c28fc12bc2a66b7b89713537d3a945e4d87ce4fd34",
-      "verdict": "verified",
+      "verdict": "stale",
       "broken_candidates": null,
       "agent": "libs-graph-stats",
       "role": "baseline",
@@ -136,7 +136,7 @@
       "kind": "score",
       "candidate": "gen1_compressed",
       "tree_sha256": "b66f346cd1e2899fd2c7a96b80a93e93e6e48dd3e6587486b575970bb503f114",
-      "verdict": "verified",
+      "verdict": "stale",
       "broken_candidates": null,
       "agent": "libs-graph-stats",
       "role": "compressor",
@@ -144,7 +144,35 @@
       "total_mdl_bits_errnorm": 15397,
       "regression_id": null,
       "note": "Exp 1 CEGIS-refined compressed core"
+    },
+    {
+      "timestamp": "2027-01-02T02:37:35Z",
+      "kind": "score",
+      "candidate": "gen0_stdlib",
+      "tree_sha256": "49ced8bd7ff94185999ed9c28fc12bc2a66b7b89713537d3a945e4d87ce4fd34",
+      "verdict": "verified",
+      "broken_candidates": null,
+      "agent": "libs-graph-stats",
+      "role": "baseline",
+      "passed_all_gates": true,
+      "total_mdl_bits_errnorm": 19114,
+      "regression_id": null,
+      "note": "Extracted CPython 3.13 stdlib statistics core slice (14 functions + StatisticsError; regraded after package rename to kenosis)"
+    },
+    {
+      "timestamp": "2027-01-02T02:38:08Z",
+      "kind": "score",
+      "candidate": "gen1_compressed",
+      "tree_sha256": "b66f346cd1e2899fd2c7a96b80a93e93e6e48dd3e6587486b575970bb503f114",
+      "verdict": "verified",
+      "broken_candidates": null,
+      "agent": "libs-graph-stats",
+      "role": "compressor",
+      "passed_all_gates": true,
+      "total_mdl_bits_errnorm": 15397,
+      "regression_id": null,
+      "note": "Exp 1 CEGIS-refined compressed core (regraded after package rename to kenosis)"
     }
   ],
-  "schema": "kolmolib-status/2"
+  "schema": "kenosis-status/2"
 }

@@ -26,7 +26,7 @@ CHANGES: tuple[tuple[Who, Edit, str], ...] = (
     (Who.ANYONE, Edit.ADD, "libraries/graphs/breakers/leader/test_tie.py"),
     (Who.NOBODY, Edit.ADD, "libraries/graphs/breakers/conftest.py"),
     (Who.MAINTAINER, Edit.REWRITE, "heldout/README.md"),
-    (Who.MAINTAINER, Edit.REWRITE, "kolmolib/scorer.py"),
+    (Who.MAINTAINER, Edit.REWRITE, "kenosis/scorer.py"),
     (Who.MAINTAINER, Edit.REWRITE, ".github/workflows/ci.yml"),
     (Who.MAINTAINER, Edit.REWRITE, ".gitignore"),
     (Who.MAINTAINER, Edit.REWRITE, "libraries/graphs/archive/leader/core.py"),

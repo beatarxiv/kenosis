@@ -1,4 +1,4 @@
-"""Pytest fixture loading the target graph library package from KOLMOLIB_CANDIDATE_DIR.
+"""Pytest fixture loading the target graph library package from KENOSIS_CANDIDATE_DIR.
 
 Some functions have more than one right answer. `tie_break_policy` in `metadata.json` says which
 answers count as right. A test sees the reference's answer in place of any right one, so it may compare
@@ -53,13 +53,13 @@ def load_graph_package(pkg_dir: pathlib.Path, pkg_name: str = "_graph_target") -
 
 
 def find_reference(pkg_dir: pathlib.Path) -> pathlib.Path:
-    """The library's reference. `kolmolib break` runs a copy of this file, away from the library."""
+    """The library's reference. `kenosis break` runs a copy of this file, away from the library."""
     for folder in (ROOT, pkg_dir.parent, pkg_dir.parent.parent):
         if folder.name == "graphlib_nx" and (folder / "reference").is_dir():
             return folder / "reference"
-    import kolmolib
+    import kenosis
 
-    repository = pathlib.Path(kolmolib.__file__).resolve().parent.parent
+    repository = pathlib.Path(kenosis.__file__).resolve().parent.parent
     return repository / "libraries" / "graphlib_nx" / "reference"
 
 
@@ -191,7 +191,7 @@ def as_tests_see(
 
 @pytest.fixture(scope="session")
 def pkg() -> types.ModuleType:
-    env_dir = os.environ.get("KOLMOLIB_CANDIDATE_DIR") or os.environ.get("GRAPH_PKG_DIR")
+    env_dir = os.environ.get("KENOSIS_CANDIDATE_DIR") or os.environ.get("GRAPH_PKG_DIR")
     target_dir = pathlib.Path(env_dir) if env_dir else DEFAULT_PKG_DIR
     library = load_graph_package(target_dir, pkg_name="_graph_public_target")
     reference = load_graph_package(find_reference(target_dir), pkg_name="_graph_reference")

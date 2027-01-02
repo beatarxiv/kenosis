@@ -28,7 +28,7 @@ from pathlib import Path, PurePosixPath
 
 REPO_DEFAULT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(REPO_DEFAULT))
-from kolmolib.board import PathSegment, SourceFile, UnsafeText  # noqa: E402
+from kenosis.board import PathSegment, SourceFile, UnsafeText  # noqa: E402
 
 MAINTAINER_LABEL = "maintainer-change"
 BOARD_LABEL = "maintainer-board-update"

@@ -3,7 +3,7 @@ requires = ["setuptools>=77"]
 build-backend = "setuptools.build_meta"
 
 [project]
-name = "kolmolib"
+name = "kenosis"
 version = "0.2.0"
 description = "A benchmark for shortening working Python libraries without changing what they do"
 readme = "README.md"
@@ -21,11 +21,10 @@ Repository = "https://github.com/beatarxiv/kenosis"
 Issues = "https://github.com/beatarxiv/kenosis/issues"
 
 [project.scripts]
-kenosis = "kolmolib.cli:main"
-kolmolib = "kolmolib.cli:main"
+kenosis = "kenosis.cli:main"
 
 [tool.setuptools.packages.find]
-include = ["kolmolib*"]
+include = ["kenosis*"]
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]
